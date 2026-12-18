@@ -206,3 +206,30 @@ if (viewer) {
     }
   };
 })();
+(function enhancePhotos(){
+  if(navigator.connection?.saveData) return;
+  const photos=all('img[data-full-sizes]');
+  if(!photos.length) return;
+  const nav=performance.getEntriesByType('navigation')[0];
+  function start(){
+    for(const type of ['pointerdown','keydown','scroll'])removeEventListener(type,start);
+    for(const photo of photos){
+      const improve=async()=>{
+        try{
+          await photo.decode();
+          const large=new Image();
+          large.fetchPriority='low';
+          large.sizes=photo.sizes;
+          large.srcset=photo.dataset.fullSizes;
+          await large.decode();
+          if(large.currentSrc && large.currentSrc!==photo.currentSrc) photo.src=large.currentSrc;
+        }catch{ /* The smaller rendition is already in the document. */ }
+      };
+      if(photo.complete) improve();
+      else photo.addEventListener('load',improve,{once:true});
+    }
+  }
+  if(nav?.responseStart>900 || navigator.connection?.effectiveType==='2g'){
+    for(const type of ['pointerdown','keydown','scroll'])addEventListener(type,start,{passive:true});
+  }else start();
+})();
