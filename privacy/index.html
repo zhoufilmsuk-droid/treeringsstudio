@@ -6,20 +6,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f7f4ed">
 <title>Privacy | Tree Rings Studio</title>
-<meta name="description" content="Learn how Tree Rings Studio handles email enquiries.">
+<meta name="description" content="Learn how Tree Rings Studio handles enquiries and optional website analytics.">
 
-<meta name="robots" content="noindex,follow">
-<link rel="canonical" href="https://treeringsstudio.com/privacy">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://treeringsstudio.com/privacy/">
 
 <meta property="og:title" content="Privacy | Tree Rings Studio">
-<meta property="og:description" content="Learn how Tree Rings Studio handles email enquiries.">
-<meta property="og:url" content="https://treeringsstudio.com/privacy">
+<meta property="og:description" content="Learn how Tree Rings Studio handles enquiries and optional website analytics.">
+<meta property="og:url" content="https://treeringsstudio.com/privacy/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Tree Rings Studio">
-<meta property="og:image" content="https://treeringsstudio.com/static/studio-share.jpg">
+<meta property="og:image" content="https://treeringsstudio.com/assets/studio-share.jpg">
 <meta name="twitter:card" content="summary_large_image">
 
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "description": "Learn how Tree Rings Studio handles email enquiries.", "name": "Privacy | Tree Rings Studio", "publisher": {"@type": "Organization", "logo": "https://treeringsstudio.com/media/544d13a5518282a04926d366078909a4.svg", "name": "Tree Rings Studio", "url": "https://treeringsstudio.com/"}, "url": "https://treeringsstudio.com/privacy"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","description":"Learn how Tree Rings Studio handles enquiries and optional website analytics.","name":"Privacy | Tree Rings Studio","publisher":{"@type":"Organization","logo":"https://treeringsstudio.com/assets/544d13a5518282a04926d366078909a4.svg","name":"Tree Rings Studio","url":"https://treeringsstudio.com/"},"url":"https://treeringsstudio.com/privacy/"}</script>
 
 
 <link rel="icon" href="../assets/mark-ink.svg">
@@ -48,7 +48,7 @@
 
 
 
-<body data-page="privacy" data-preview="no">
+<body data-page="privacy" data-preview="no" data-analytics="">
 <a href="#main" class="skip">Skip to content</a>
 <header>
 <div class="mast wrap" data-desktop-align="left" data-mobile-align="left">
@@ -178,7 +178,17 @@
 </header>
 <main id="main">
 
-<section class="wrap privacy"><p class="eyebrow">Tree Rings Studio</p><h1>Privacy</h1><h2>Email enquiries</h2><p>This portfolio opens your email app. It does not collect your enquiry or add it to a customer database. When you send us an email, we receive it through Gmail. Zhou uses the details you share to check availability, prepare a quote and reply to you.</p><p>Please leave out sensitive personal information. To request a copy, correction or deletion of your details, email <a href="mailto:treeringsstudio@gmail.com">treeringsstudio@gmail.com</a>.</p><h2>Visiting this portfolio</h2><p>We do not use analytics or advertising cookies on these pages. The hosting provider may keep technical access logs. If you follow a link to Instagram, its own privacy policy applies.</p></section>
+<section class="wrap privacy">
+<p class="eyebrow">Tree Rings Studio · 2.1</p><h1>Privacy</h1>
+<h2>Enquiries</h2>
+<p>Zhou manages enquiries for Tree Rings Studio and uses your contact details and plans to check availability, prepare a quote and follow up with you. We keep your message, the time of your enquiry and your consent in the studio’s private enquiry system. GitHub Pages hosts our public website and may keep technical access logs. Our enquiry form and optional visit statistics use a separate studio service hosted through OpenAI Sites on Cloudflare. We store form submissions in that service’s private enquiry database. If you email us directly, we receive your message through Gmail.</p>
+<p>When studio email notifications are enabled, we use Formspree to send them. Each notification includes your names, email address, date, type of occasion, preferred service and language. Your message, venue and timetable stay in our private enquiry system.</p>
+<p>Please leave out sensitive personal information. To request a copy, correction or deletion, <a href="../enquire/">contact the studio</a> at <a href="mailto:treeringsstudio@gmail.com">treeringsstudio@gmail.com</a>. We can remove your enquiry from our active records. Copies may remain in private backups.</p>
+<h2>Optional analytics</h2>
+<p>With your permission, we store a random browser identifier, pages visited, referring website and campaign details. We link campaign details to your enquiry to see which sources lead to bookings. You can use the site and enquire without analytics.</p>
+<p>Changing your choice stops future measurement in this browser. It does not delete historical records. We store your choice locally. The studio administrator uses a separate sign-in cookie.</p>
+<button class="line privacy-open">Change analytics preferences <svg class="ar ne" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.15" aria-hidden="true"><path d="M3 13h19m-8-8 8 8-8 8"/></svg></button>
+</section>
 
 </main>
 <footer>
@@ -226,9 +236,12 @@
 
 
 </div>
-<div class="legal"><span>© Tree Rings Studio</span><a href="../privacy/">Privacy</a></div>
+<div class="legal"><span>© Tree Rings Studio</span><a href="../privacy/">Privacy</a><button class="privacy-open">Analytics preferences</button></div>
 </div>
 </footer>
-
+<aside id="privacy-choice" hidden aria-label="Analytics preferences">
+<p>May we measure visits and see how you found us? <a href="../privacy/" target="_blank">Privacy</a></p>
+<div><button data-permit="no">Decline</button><button data-permit="yes">Allow analytics</button></div>
+</aside>
 </body>
 </html>

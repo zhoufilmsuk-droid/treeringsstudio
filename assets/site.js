@@ -182,16 +182,180 @@ if (viewer) {
     if (Math.abs(delta)>60) show(current + Math.sign(delta));
   };
 }
+async function post(url,data) {
+  const failure=zh?'暂时无法确认工作室是否收到咨询，请直接发邮件联系。':'We couldn’t confirm receipt of your enquiry. Please email us directly.';
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),8000);
+  let response, result;
+  try {
+    if(data.website) throw new Error();
+    response=await fetch(url,{method:'POST',mode:'cors',credentials:'omit',redirect:'error',
+      headers:{'Content-Type':'application/json'},signal:controller.signal,body:JSON.stringify(data)});
+    result=await response.json();
+  } catch {
+    throw new Error(failure);
+  } finally {
+    clearTimeout(timer);
+  }
+  if(!response.ok || result?.ok!==true) {
+    throw new Error([400,413,429].includes(response.status)&&result?.error || failure);
+  }
+  return result;
+}
+function saved(scope,key,value) {
+  try {
+    const db = window[scope];
+    if(value===null) db.removeItem(key);
+    else if(value!==undefined) db.setItem(key,value);
+    return db.getItem(key);
+  } catch {return null;}
+}
+const notice = one('#privacy-choice');
+let permitted = !preview && saved('localStorage','tr-choice') === 'yes';
+let tracking = {};
+const ga = document.body.dataset.analytics;
+function beginAnalytics() {
+  if (preview) return;
+  const id = saved('localStorage','tr-visitor') || crypto.randomUUID();
+  saved('localStorage','tr-visitor',id);
+  const campaign = {};
+  for (const key of ['source','medium','campaign','content','term'])
+    campaign[key] = (params.get('utm_'+key)||'').slice(0,256);
+  const referrer = document.referrer ? new URL(document.referrer).hostname : '';
+  let previous;
+  try {previous = JSON.parse(saved('sessionStorage','tr-attribution'));} catch {}
+  tracking = !campaign.source && previous && (!referrer || referrer===location.hostname) ?
+    previous : {...campaign,referrer:referrer===location.hostname?'':referrer,landing:location.pathname};
+  saved('sessionStorage','tr-attribution',JSON.stringify(tracking));
+  post('https://tree-rings-studio-v2.fangzhouzouuk.chatgpt.site/api/visit',{analytics:true,visitor:id,path:location.pathname,tracking}).catch(()=>{});
+  if(ga) {
+    window['ga-disable-'+ga] = false;
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function(){window.dataLayer.push(arguments);};
+    window.gtag('js',new Date());
+    window.gtag('config',ga,{allow_google_signals:false});
+    const script = document.createElement('script');
+    script.src='https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(ga);
+    script.async=true;
+    document.head.append(script);
+  }
+}
+function displayNotice() {notice.hidden=false;notice.classList.add('open');}
+for (const b of all('.privacy-open')) b.onclick = displayNotice;
+notice.hidden = preview || !!saved('localStorage','tr-choice');
+if (preview) all('.privacy-open').forEach(b=>b.hidden=true);
+if(!notice.hidden) {
+  const ask = () => {
+    if(scrollY > Math.min(560,innerHeight*.7)) {
+      if(!notice.hidden) displayNotice();
+      window.removeEventListener('scroll',ask);
+    }
+  };
+  window.addEventListener('scroll',ask,{passive:true});
+}
+if (permitted) beginAnalytics();
+for(const b of all('[data-permit]')) b.onclick = () => {
+  const wasPermitted = permitted;
+  permitted = b.dataset.permit === 'yes';
+  saved('localStorage','tr-choice',b.dataset.permit);
+  notice.hidden=true;
+  if(permitted && !wasPermitted) beginAnalytics();
+  if(!permitted) {
+    tracking={};
+    saved('localStorage','tr-visitor',null);
+    saved('sessionStorage','tr-attribution',null);
+    if(ga) {
+      window['ga-disable-'+ga] = true;
+      for(const raw of document.cookie.split(';')) {
+        const key=raw.split('=')[0].trim();
+        if(/^_ga($|_)/.test(key)) {
+          document.cookie=key+'=; Max-Age=0; Path=/';
+          document.cookie=key+'=; Max-Age=0; Path=/; Domain='+location.hostname;
+        }
+      }
+    }
+  }
+};
+const form = one('#enquiry');
+if (form) {
+  const date = form.elements.date;
+  const result = one('.result');
+  const message = form.elements.message;
+  const planName=params.get("package");
+  if(["Register Office","Half Day","Full Day","Extended Full Day"].includes(planName)) message.defaultValue=zh?"我们想了解 "+planName+" 套餐。":"We’re interested in the "+planName+" package.";
+  function plan() {
+    const occasion = form.elements.occasion.value;
+    if (message.defaultValue && (!message.value || message.value===message.defaultValue)) {
+      message.value=occasion==='wedding' ? message.defaultValue : '';
+    }
+    for (const label of all('[data-for]',form)) {
+      label.hidden=!label.dataset.for.split(' ').includes(occasion);
+      for (const field of all('input,textarea,select',label)) field.disabled=label.hidden;
+    }
+  }
+  for(const field of all('input[type=radio]',form)) {
+    if(params.get(field.name)===field.value) field.checked=true;
+    field.addEventListener('change',plan);
+  }
+  plan();
+  for(const a of all('.language a,.head-actions .lang,.mobile-enquire,#menu .menu-zh')) {
+    a.addEventListener('click',()=>{
+      const url=new URL(a.href);
+      for (const k of ['occasion','service']) if(form.elements[k].value) url.searchParams.set(k,form.elements[k].value);
+      if (params.has('package') && form.elements.occasion.value==='wedding') url.searchParams.set('package',params.get('package'));
+      a.href=url.href;
+    });
+  }
+  date.addEventListener('input',()=>{
+    const n=date.value.replace(/\D/g,'').slice(0,8);
+    date.value=[n.slice(0,2),n.slice(2,4),n.slice(4)].filter(Boolean).join('/');
+    const [day,month,year]=date.value.split('/').map(Number);
+    const dt=new Date(year,month-1,day);
+    const valid=!n || n.length===8 && dt.getFullYear()===year && dt.getMonth()===month-1 && dt.getDate()===day;
+    date.setCustomValidity(valid?'':zh?'请输入有效日期（日/月/年）':'Enter a valid date in DD/MM/YYYY format.');
+  });
+  form.addEventListener('submit',async e=>{
+    e.preventDefault();
+    const submit = one('[type=submit]',form);
+    if(preview || submit.disabled) return;
+    const data = new FormData(form);
+    const payload = {...Object.fromEntries(data),format:data.getAll('format'),
+      consent:data.get('consent')==='on',language:zh?'zh':'en',
+      date:data.get('date')||data.get('preferredDate')||'',
+      timeline:data.get('timeline')||data.get('proposalPlan')||'',
+      analytics:permitted,tracking:permitted?tracking:{}};
+    submit.disabled=true;
+    result.hidden=true;
+    try {
+      const reply=await post('https://tree-rings-studio-v2.fangzhouzouuk.chatgpt.site/api/enquiry',payload);
+      form.hidden=true;
+      result.classList.remove('error');
+      result.textContent=zh?'谢谢，已收到你们的咨询。':'Thank you. We’ve received your enquiry.';
+      if(permitted && ga && !reply.duplicate) window.gtag?.('event','generate_lead');
+    } catch(err) {
+      submit.disabled=false;
+      result.classList.add('error');
+      result.textContent=err.message || (zh?'请稍后再试。':'Please try again.');
+      const email=one('.direct-email a');
+      if(email) result.append(zh?' 也可以直接发邮件给我们 ':' You can also email us at ',email.cloneNode(true));
+    }
+    result.hidden=false;
+    result.focus();
+  });
+}
+
+if(form) one("[type=submit]",form).disabled=false;
 
 (function emailActions() {
   const copy=one('.copy-email');
   if (!copy) return;
-  const link=one('.email-enquiry .direct-email a');
+  const link=one('.direct-email a');
   const topics=[{wedding:'Wedding',engagement:'Engagement',proposal:'Proposal'}[params.get('occasion')],
     {photography:'photography',films:'films',both:'photography and films'}[params.get('service')]];
   const plan=params.get('package');
   if (['Register Office','Half Day','Full Day','Extended Full Day'].includes(plan)) topics.push(plan);
-  if (topics.some(Boolean)) one('.email-enquiry .pill').href=link.href+'?subject='+encodeURIComponent(topics.filter(Boolean).join(' ')+' enquiry');
+  const compose=one('.email-enquiry .pill');
+  if (compose && topics.some(Boolean)) compose.href=link.href+'?subject='+encodeURIComponent(topics.filter(Boolean).join(' ')+' enquiry');
   copy.hidden=false;
   copy.onclick=async()=>{
     try {

@@ -8,21 +8,21 @@
 <title>Check Availability | Tree Rings Studio</title>
 <meta name="description" content="Tell Zhou and Wei about your plans and enquire about wedding photography or videography in the UK.">
 
-<meta name="robots" content="noindex,follow">
-<link rel="canonical" href="https://treeringsstudio.com/enquire">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://treeringsstudio.com/enquire/">
 
-<link rel="alternate" hreflang="en-GB" href="https://treeringsstudio.com/enquire">
-<link rel="alternate" hreflang="zh-Hans" href="https://treeringsstudio.com/enquire-zh">
+<link rel="alternate" hreflang="en-GB" href="https://treeringsstudio.com/enquire/">
+<link rel="alternate" hreflang="zh-Hans" href="https://treeringsstudio.com/enquire-zh/">
 
 <meta property="og:title" content="Check Availability | Tree Rings Studio">
 <meta property="og:description" content="Tell Zhou and Wei about your plans and enquire about wedding photography or videography in the UK.">
-<meta property="og:url" content="https://treeringsstudio.com/enquire">
+<meta property="og:url" content="https://treeringsstudio.com/enquire/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Tree Rings Studio">
-<meta property="og:image" content="https://treeringsstudio.com/static/studio-share.jpg">
+<meta property="og:image" content="https://treeringsstudio.com/assets/studio-share.jpg">
 <meta name="twitter:card" content="summary_large_image">
 
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "description": "Tell Zhou and Wei about your plans and enquire about wedding photography or videography in the UK.", "name": "Check Availability | Tree Rings Studio", "publisher": {"@type": "Organization", "logo": "https://treeringsstudio.com/media/544d13a5518282a04926d366078909a4.svg", "name": "Tree Rings Studio", "url": "https://treeringsstudio.com/"}, "url": "https://treeringsstudio.com/enquire"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","description":"Tell Zhou and Wei about your plans and enquire about wedding photography or videography in the UK.","name":"Check Availability | Tree Rings Studio","publisher":{"@type":"Organization","logo":"https://treeringsstudio.com/assets/544d13a5518282a04926d366078909a4.svg","name":"Tree Rings Studio","url":"https://treeringsstudio.com/"},"url":"https://treeringsstudio.com/enquire/"}</script>
 
 
 <link rel="icon" href="../assets/mark-ink.svg">
@@ -51,7 +51,7 @@
 
 
 
-<body data-page="enquire" data-preview="no">
+<body data-page="enquire" data-preview="no" data-analytics="">
 <a href="#main" class="skip">Skip to content</a>
 <header>
 <div class="mast wrap" data-desktop-align="left" data-mobile-align="left">
@@ -190,11 +190,44 @@
 <h1>Tell us about <em>your day.</em></h1>
 
 <p>It’s fine if the date or location is still up in the air.</p>
-
+<p class="direct-email">Prefer to email us directly? <a href="mailto:treeringsstudio@gmail.com">treeringsstudio@gmail.com</a><button type="button" class="copy-email line" hidden aria-live="polite">Copy email address</button></p>
 <div class="language"><a href="../enquire/" lang="en" aria-current="page">English</a><a lang="zh-Hans" href="../enquire-zh/" >中文咨询</a></div>
 
 </div>
-<div class="email-enquiry"><p>Tell us your names, your date and venue if you know them, and whether you’d like photography, films or both.</p><p class="direct-email"><a href="mailto:treeringsstudio@gmail.com">treeringsstudio@gmail.com</a></p><div class="email-actions"><a class="pill" href="mailto:treeringsstudio@gmail.com?subject=Availability%20enquiry">Write an email</a><button type="button" class="copy-email line" aria-live="polite" hidden>Copy email address</button></div><p class="small-link">Press Send in your email app, or copy our address into your preferred email service.</p></div>
+<form id="enquiry" method="post" action="https://tree-rings-studio-v2.fangzhouzouuk.chatgpt.site/api/enquiry">
+<fieldset><legend>What are you planning?</legend>
+<div class="choices"><label><input type="radio" name="occasion" value="wedding" required checked><span>Wedding</span></label><label><input type="radio" name="occasion" value="engagement" required ><span>Engagement session</span></label><label><input type="radio" name="occasion" value="proposal" required ><span>Surprise proposal</span></label></div></fieldset>
+<fieldset><legend>What would you like to book?</legend>
+<div class="choices"><label><input type="radio" name="service" value="photography" required ><span>Photography</span></label><label><input type="radio" name="service" value="films" required ><span>Videography</span></label><label><input type="radio" name="service" value="both" required ><span>Photography &amp; videography</span></label></div></fieldset>
+<div class="fields">
+<label>Your names<input name="names" autocomplete="name" required maxlength="150"></label>
+<label>Email address<input type="email" name="email" autocomplete="email" required maxlength="254"></label>
+<label data-for="wedding">Wedding date (optional)<input name="date" lang="en-GB" type="text" inputmode="numeric" autocomplete="off" placeholder="DD / MM / YYYY" maxlength="10" pattern="[0-9]{2}/[0-9]{2}/[0-9]{4}"></label>
+<label data-for="engagement proposal" hidden>Preferred date or month (optional)<input name="preferredDate" placeholder="e.g. May 2027" maxlength="120"></label>
+<label>Location or venue (optional)<input name="venue" maxlength="200"></label>
+</div>
+
+<label>Your message or questions (optional)<textarea name="message" rows="3" maxlength="4000"></textarea></label>
+<details class="enquiry-extras">
+<summary>More details and film options (optional)</summary>
+<div class="extra-fields">
+<div class="fields" data-for="wedding">
+<label>Rough guest count<input name="guests" inputmode="numeric" maxlength="35"></label>
+<label>How much coverage?
+<select name="duration"><option value="">Not sure yet</option><option value="Just the ceremony">Just the ceremony</option><option value="A few hours">A few hours</option><option value="The full day">The full day</option><option value="More than one day">More than one day</option></select></label>
+</div>
+<fieldset><legend>Interested in analogue?</legend>
+<div class="choices"><label><input type="checkbox" name="format" value="film-photo"  ><span>Film photography</span></label><label><input type="checkbox" name="format" value="super8"  ><span>Super 8 films</span></label></div></fieldset>
+<label data-for="wedding">What have you planned so far?<textarea rows="3" name="timeline" maxlength="1500" placeholder="For example, a noon ceremony at the town hall, then lunch with family."></textarea></label>
+<label data-for="proposal" hidden>What time will you arrive, and how can we recognise you?<textarea rows="3" name="proposalPlan" maxlength="1500"></textarea></label>
+</div>
+</details>
+<label class="honey" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+<label class="consent"><input type="checkbox" name="consent" required><span>I agree that Tree Rings Studio may store my details and contact me about this enquiry. <a href="../privacy/" target="_blank" rel="noopener">Privacy notice</a></span></label>
+
+<button class="pill" type="submit" disabled >Send enquiry <svg class="ar right" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.15" aria-hidden="true"><path d="M3 13h19m-8-8 8 8-8 8"/></svg></button>
+</form>
+<p class="result" role="status" tabindex="-1" hidden></p>
 </div>
 </section>
 
@@ -244,9 +277,12 @@
 
 
 </div>
-<div class="legal"><span>© Tree Rings Studio</span><a href="../privacy/">Privacy</a></div>
+<div class="legal"><span>© Tree Rings Studio</span><a href="../privacy/">Privacy</a><button class="privacy-open">Analytics preferences</button></div>
 </div>
 </footer>
-
+<aside id="privacy-choice" hidden aria-label="Analytics preferences">
+<p>May we measure visits and see how you found us? <a href="../privacy/" target="_blank">Privacy</a></p>
+<div><button data-permit="no">Decline</button><button data-permit="yes">Allow analytics</button></div>
+</aside>
 </body>
 </html>

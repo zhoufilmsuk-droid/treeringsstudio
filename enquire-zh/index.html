@@ -8,21 +8,21 @@
 <title>中文档期咨询 | Tree Rings Studio</title>
 <meta name="description" content="年轮摄影工作室提供英国婚礼摄影与影片服务，欢迎中文咨询。">
 
-<meta name="robots" content="noindex,follow">
-<link rel="canonical" href="https://treeringsstudio.com/enquire-zh">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://treeringsstudio.com/enquire-zh/">
 
-<link rel="alternate" hreflang="en-GB" href="https://treeringsstudio.com/enquire">
-<link rel="alternate" hreflang="zh-Hans" href="https://treeringsstudio.com/enquire-zh">
+<link rel="alternate" hreflang="en-GB" href="https://treeringsstudio.com/enquire/">
+<link rel="alternate" hreflang="zh-Hans" href="https://treeringsstudio.com/enquire-zh/">
 
 <meta property="og:title" content="中文档期咨询 | Tree Rings Studio">
 <meta property="og:description" content="年轮摄影工作室提供英国婚礼摄影与影片服务，欢迎中文咨询。">
-<meta property="og:url" content="https://treeringsstudio.com/enquire-zh">
+<meta property="og:url" content="https://treeringsstudio.com/enquire-zh/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Tree Rings Studio">
-<meta property="og:image" content="https://treeringsstudio.com/static/studio-share.jpg">
+<meta property="og:image" content="https://treeringsstudio.com/assets/studio-share.jpg">
 <meta name="twitter:card" content="summary_large_image">
 
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "description": "\u5e74\u8f6e\u6444\u5f71\u5de5\u4f5c\u5ba4\u63d0\u4f9b\u82f1\u56fd\u5a5a\u793c\u6444\u5f71\u4e0e\u5f71\u7247\u670d\u52a1\uff0c\u6b22\u8fce\u4e2d\u6587\u54a8\u8be2\u3002", "name": "\u4e2d\u6587\u6863\u671f\u54a8\u8be2 | Tree Rings Studio", "publisher": {"@type": "Organization", "logo": "https://treeringsstudio.com/media/544d13a5518282a04926d366078909a4.svg", "name": "Tree Rings Studio", "url": "https://treeringsstudio.com/"}, "url": "https://treeringsstudio.com/enquire-zh"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","description":"年轮摄影工作室提供英国婚礼摄影与影片服务，欢迎中文咨询。","name":"中文档期咨询 | Tree Rings Studio","publisher":{"@type":"Organization","logo":"https://treeringsstudio.com/assets/544d13a5518282a04926d366078909a4.svg","name":"Tree Rings Studio","url":"https://treeringsstudio.com/"},"url":"https://treeringsstudio.com/enquire-zh/"}</script>
 
 
 <link rel="icon" href="../assets/mark-ink.svg">
@@ -51,7 +51,7 @@
 
 
 
-<body data-page="enquire-zh" data-preview="no">
+<body data-page="enquire-zh" data-preview="no" data-analytics="">
 <a href="#main" class="skip">Skip to content</a>
 <header>
 <div class="mast wrap" data-desktop-align="left" data-mobile-align="left">
@@ -190,11 +190,44 @@
 <h1>聊聊你们的计划。</h1>
 
 <p>日期和地点还没定，也可以先聊聊。</p>
-
+<p class="direct-email">也可以直接发邮件给我们 <a href="mailto:treeringsstudio@gmail.com">treeringsstudio@gmail.com</a><button type="button" class="copy-email line" hidden aria-live="polite">复制邮箱地址</button></p>
 <div class="language"><a href="../enquire/" lang="en" >English</a><a lang="zh-Hans" href="../enquire-zh/" aria-current="page">中文咨询</a></div>
 
 </div>
-<div class="email-enquiry"><p>请在邮件里写上你们的称呼、预计日期、地点，以及想了解摄影、影片还是两项服务。</p><p class="direct-email"><a href="mailto:treeringsstudio@gmail.com">treeringsstudio@gmail.com</a></p><div class="email-actions"><a class="pill" href="mailto:treeringsstudio@gmail.com?subject=%E6%A1%A3%E6%9C%9F%E5%92%A8%E8%AF%A2">打开邮箱写信</a><button type="button" class="copy-email line" aria-live="polite" hidden>复制邮箱地址</button></div><p class="small-link">请在邮件应用里点击发送。也可以复制上面的地址，自行发送邮件。</p></div>
+<form id="enquiry" method="post" action="https://tree-rings-studio-v2.fangzhouzouuk.chatgpt.site/api/enquiry">
+<fieldset><legend>你们想拍什么？</legend>
+<div class="choices"><label><input type="radio" name="occasion" value="wedding" required checked><span>婚礼</span></label><label><input type="radio" name="occasion" value="engagement" required ><span>订婚情侣拍摄</span></label><label><input type="radio" name="occasion" value="proposal" required ><span>惊喜求婚</span></label></div></fieldset>
+<fieldset><legend>想咨询哪项服务？</legend>
+<div class="choices"><label><input type="radio" name="service" value="photography" required ><span>仅摄影</span></label><label><input type="radio" name="service" value="films" required ><span>仅影片</span></label><label><input type="radio" name="service" value="both" required ><span>摄影和影片</span></label></div></fieldset>
+<div class="fields">
+<label>你们的称呼<input name="names" autocomplete="name" required maxlength="150"></label>
+<label>联系邮箱<input type="email" name="email" autocomplete="email" required maxlength="254"></label>
+<label data-for="wedding">婚礼日期（选填）<input name="date" lang="en-GB" type="text" inputmode="numeric" autocomplete="off" placeholder="DD / MM / YYYY" maxlength="10" pattern="[0-9]{2}/[0-9]{2}/[0-9]{4}"></label>
+<label data-for="engagement proposal" hidden>理想日期或月份（选填）<input name="preferredDate" placeholder="e.g. May 2027" maxlength="120"></label>
+<label>城市或场地（选填）<input name="venue" maxlength="200"></label>
+</div>
+
+<label>留言或问题（选填）<textarea name="message" rows="3" maxlength="4000"></textarea></label>
+<details class="enquiry-extras">
+<summary>拍摄安排与胶片偏好（选填）</summary>
+<div class="extra-fields">
+<div class="fields" data-for="wedding">
+<label>预计宾客人数<input name="guests" inputmode="numeric" maxlength="35"></label>
+<label>希望拍摄多久？
+<select name="duration"><option value="">还没确定</option><option value="Just the ceremony">只拍仪式</option><option value="A few hours">几个小时</option><option value="The full day">婚礼全天</option><option value="More than one day">多天婚礼</option></select></label>
+</div>
+<fieldset><legend>对胶片拍摄感兴趣吗？（可多选）</legend>
+<div class="choices"><label><input type="checkbox" name="format" value="film-photo"  ><span>胶片摄影</span></label><label><input type="checkbox" name="format" value="super8"  ><span>Super 8 胶片影片</span></label></div></fieldset>
+<label data-for="wedding">婚礼当天有哪些安排？<textarea rows="3" name="timeline" maxlength="1500" placeholder="比如，中午在市政厅举行仪式，之后和家人一起吃午饭。"></textarea></label>
+<label data-for="proposal" hidden>预计几点到？我们可以怎样认出你们？<textarea rows="3" name="proposalPlan" maxlength="1500"></textarea></label>
+</div>
+</details>
+<label class="honey" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+<label class="consent"><input type="checkbox" name="consent" required><span>我同意年轮摄影工作室为处理本次咨询保存我的资料并与我联系。 <a href="../privacy/" target="_blank" rel="noopener">隐私说明</a></span></label>
+
+<button class="pill" type="submit" disabled >提交咨询 <svg class="ar right" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.15" aria-hidden="true"><path d="M3 13h19m-8-8 8 8-8 8"/></svg></button>
+</form>
+<p class="result" role="status" tabindex="-1" hidden></p>
 </div>
 </section>
 
@@ -244,9 +277,12 @@
 
 
 </div>
-<div class="legal"><span>© Tree Rings Studio</span><a href="../privacy/">Privacy</a></div>
+<div class="legal"><span>© Tree Rings Studio</span><a href="../privacy/">Privacy</a><button class="privacy-open">Analytics preferences</button></div>
 </div>
 </footer>
-
+<aside id="privacy-choice" hidden aria-label="Analytics preferences">
+<p>是否允许我们统计访问及咨询来源？ <a href="../privacy/" target="_blank">隐私说明</a></p>
+<div><button data-permit="no">拒绝</button><button data-permit="yes">允许统计</button></div>
+</aside>
 </body>
 </html>
