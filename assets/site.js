@@ -210,6 +210,36 @@ function saved(scope,key,value) {
     return db.getItem(key);
   } catch {return null;}
 }
+// The studio has already stored the enquiry. Only send the fields described in
+// the privacy notice, never the private message, venue, schedule or attribution.
+async function notifyStudio(notification, enquiry) {
+  const {id, form, receipt} = notification;
+  if (!/^[a-zA-Z0-9]{8,32}$/.test(form) || !Number.isSafeInteger(id) || !receipt) return false;
+  const body = new FormData();
+  body.set('name', enquiry.names);
+  body.set('email', enquiry.email);
+  body.set('subject', 'Tree Rings Studio | New enquiry #' + id);
+  for (const key of ['occasion','date','service','language']) {
+    if (enquiry[key]) body.set(key, enquiry[key]);
+  }
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 10000);
+  let status = 0, accepted = false;
+  try {
+    const response = await fetch('https://formspree.io/f/' + form, {
+      method:'POST', body, headers:{Accept:'application/json'}, credentials:'omit',
+      redirect:'error', signal:controller.signal, keepalive:true
+    });
+    status = response.status;
+    if (response.ok) {
+      const data = await response.json();
+      accepted = data.ok === true || (data.ok !== false && !data.errors && typeof data.next === 'string');
+    }
+  } catch { /* Keep the enquiry. An uncertain send must not be repeated. */ }
+  finally { clearTimeout(timer); }
+  await post('https://tree-rings-studio-v2.fangzhouzouuk.chatgpt.site/api/enquiry/receipt', {id, receipt, status, accepted}).catch(()=>{});
+  return accepted;
+}
 const notice = one('#privacy-choice');
 let permitted = !preview && saved('localStorage','tr-choice') === 'yes';
 let tracking = {};
@@ -327,10 +357,15 @@ if (form) {
     submit.disabled=true;
     result.hidden=true;
     try {
-      const reply=await post('https://tree-rings-studio-v2.fangzhouzouuk.chatgpt.site/api/enquiry',payload);
+      const reply=await post('https://tree-rings-studio-v2.fangzhouzouuk.chatgpt.site/api/enquiry',{...payload,notification:'browser'});
+      const notified=!reply.notification || await notifyStudio(reply.notification,payload);
       form.hidden=true;
       result.classList.remove('error');
       result.textContent=zh?'谢谢，已收到你们的咨询。':'Thank you. We’ve received your enquiry.';
+      if(!notified){
+        const email=one('.direct-email a');
+        if(email) result.append(zh?' 咨询已保存，但邮件通知未能确认。也可直接联系 ':' Your details are saved. We couldn’t confirm the email notification. You can also reach us at ',email.cloneNode(true));
+      }
       if(permitted && ga && !reply.duplicate) window.gtag?.('event','generate_lead');
     } catch(err) {
       submit.disabled=false;
