@@ -324,31 +324,69 @@ footer{background:var(--ink);color:var(--paper);padding:3.4rem 0 2rem}
 .related,.places,.closing{border-top:1px solid var(--line);padding:1.8rem 0 var(--gap);gap:1.2rem 2.5rem;flex-wrap:wrap}
 .closing{text-align:center;padding-top:var(--gap)}
 .closing p{margin:1.55rem auto 0}
-.price-intro{max-width:55ch;color:var(--soft);margin:0 0 2.6rem}
-.pricing h1 em{color:var(--accent)}
-.rates article{padding:2rem 0;display:grid;grid-template-columns:1fr 1fr;gap:1.5rem 1rem;border-bottom:1px solid var(--line)}
-.rates{border-top:1px solid var(--ink)}
-.rates article div:first-child{grid-column:1/-1}
-.rates h2{font-size:clamp(2rem,2.8vw,2.9rem);margin-bottom:.55rem;color:var(--accent)}
-.rates h3{font:600 .9rem Manrope;letter-spacing:0}
-.rate-pick{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;margin:.35rem .5rem .35rem 0;color:var(--accent)}
-.rate-pick .ar{color:var(--copper);width:1.1rem}
-.rates strong{font:clamp(2.2rem,3.4vw,3.3rem)/1.08 var(--serif);letter-spacing:-.035em}
+.wrap.pricing{padding-top:clamp(1.9rem,4vw,4.5rem)}
+.price-intro{display:grid;gap:1rem;margin-bottom:clamp(2.1rem,5vw,4.8rem)}
+.pricing h1{margin:0;font-size:calc(clamp(2.65rem,12vw,5.9rem) * var(--title-scale,1))}
+.pricing em,.rate-pick,.rate-title h3{color:var(--accent)}
+.price-intro p{max-width:53ch;color:var(--soft);text-wrap:pretty;font-size:clamp(.91rem,1.12vw,1rem)}
+.price-intro nav{display:flex;gap:clamp(.6rem,2.3vw,2.2rem);justify-content:space-between;flex-wrap:wrap;align-self:end}
+.price-intro a{display:inline-flex;align-items:center;gap:.36em;color:var(--accent);font-size:clamp(.78rem,1.05vw,.94rem);font-weight:500;min-height:44px}
+.price-intro .ar{width:1.12em;height:1.12em;color:var(--copper);transform:rotate(90deg)}
+.price-intro a:hover .ar{transform:translateY(3px) rotate(90deg)}
+.rates+.rates{margin-top:clamp(3.2rem,6vw,6rem)}
+.rate-head{border-bottom:1px solid var(--ink);padding-bottom:1rem}
+.rate-head h2{font-style:italic;font-size:clamp(2.45rem,3.85vw,3.6rem);letter-spacing:-.035em}
+.rate-head span{display:none}
+.rates article{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.7rem .6rem;align-items:center;padding:1.55rem 0;border-bottom:1px solid var(--line)}
+.rate-title{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;gap:.4rem .75rem;flex-wrap:wrap}
+.rate-title h3{font-size:clamp(1.65rem,7.7vw,2.35rem)}
+.rate-title p,.rate-details,.rate-price s{font-size:.84rem;line-height:1.6;color:var(--soft)}
+.rate-moments{grid-column:1/-1;font-size:.91rem;line-height:1.56;text-wrap:pretty}
+.rate-details{grid-column:1}
+.rate-price{grid-column:2;justify-self:end;text-align:right;white-space:nowrap}
+.rate-price s{display:block}
+.rate-pick{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;padding-right:.375rem}
+.rate-pick .ar{color:var(--copper);width:1.1rem;height:1.1rem}
+.rates strong{font:clamp(2rem,3.3vw,3.1rem)/1.08 var(--serif);letter-spacing:-.035em}
 .rate-pick:hover strong{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.16em}
-.rates p,.rates s{font-size:.84rem;color:var(--soft)}
-.notes{display:grid;gap:1rem 4vw;margin:1.8rem 0 3rem}
-.notes .film-terms{grid-column:1/-1;max-width:none;padding:1.5rem clamp(1.2rem,3vw,2.5rem);background:#e3e8de;color:var(--accent);margin:0}
+.film-terms{padding:1.45rem clamp(1.2rem,3vw,2.5rem);background:#e3e8de;color:var(--accent);font-size:.92rem;line-height:1.75;text-wrap:pretty}
+.pricing .closing{border-top:0;padding-block:clamp(3.2rem,6vw,6rem)}
+.pricing .closing h2{text-wrap:balance;font-size:clamp(2.25rem,4.2vw,4.25rem)}
+.pricing .closing p{max-width:59ch;text-wrap:pretty}
+.notes{display:grid;gap:1rem 4vw;border-top:1px solid var(--line)}
 .notes p{font-size:.95rem;line-height:1.8;margin:0;white-space:pre-line}
-@media(min-width:721px){.notes{grid-template-columns:1fr 1fr}}
-@media(max-width:720px){
-  .rates article{gap:1.1rem .85rem;padding:1.65rem 0}
-  .rates article div:first-child{display:flex;gap:.55rem;align-items:baseline;justify-content:space-between;flex-wrap:wrap}
-  .rates h2{margin:0;font-size:clamp(1.65rem,7.7vw,2.6rem)}
-  .rates p{font-size:.8rem;line-height:1.65}
-  .rates h3{font-size:.84rem}
-  .notes h2{margin-top:.85rem}
+@media(max-width:359px){
+  .rate-title{grid-column:1;display:block}
+  .rate-title h3{text-wrap:balance}
+  .rate-title p{margin-top:.3rem}
+  .rate-details{grid-column:1/-1}
+  .rate-price{grid-row:1}
 }
-.pricing .closing{padding-bottom:0}
+@media(min-width:721px){
+  .notes{grid-template-columns:1fr 1fr}
+  .pricing h1{font-size:calc(clamp(4rem,6.5vw,5.9rem) * var(--title-scale,1))}
+  .price-intro{grid-template-columns:minmax(0,1fr) auto;column-gap:2rem}
+  .price-intro h1{grid-column:1/-1}
+  .rate-head,.rates article{display:grid;grid-template-columns:1.08fr 1.4fr minmax(12.65rem,1fr) clamp(7.25rem,11.8vw,10.5rem);column-gap:min(2.6vw,2.75rem)}
+  .rate-head{align-items:baseline}
+  .rate-head span{display:block;color:var(--soft);font-size:.81rem}
+  .rate-head span:last-child{text-align:right}
+  .rates article{padding:clamp(1.45rem,2.45vw,2.35rem) 0}
+  .rate-title{grid-column:1;display:block}
+  .rate-title p{margin-top:.42rem}
+  .rate-title h3{font-size:clamp(1.8rem,2.5vw,2.25rem);text-wrap:balance}
+  .rate-moments{grid-column:2;max-width:39ch}
+  .rate-details{grid-column:3}
+  .rate-price{grid-column:4}
+}
+@media(min-width:721px) and (max-width:959px){
+  .rate-head,.rates article{grid-template-columns:minmax(0,1fr) 13rem 7.25rem}
+  .rate-head span:first-of-type{display:none}
+  .rate-title{display:flex}
+  .rate-moments{grid-column:1;grid-row:2}
+  .rate-details{grid-column:2;grid-row:1/3}
+  .rate-price{grid-column:3;grid-row:1/3}
+}
 .stories{padding-bottom:var(--gap)}
 .section-head{gap:1rem;justify-content:space-between;flex-wrap:wrap;margin-bottom:2.5rem}
 .grid,.portfolio{display:grid;gap:2.4rem;align-items:center}
@@ -401,8 +439,6 @@ body:has(dialog[open]){overflow:hidden}
  .form-title{align-self:start;position:sticky;top:3rem}
  .foot{grid-template-columns:auto 1fr;align-items:center}
  .foot nav{justify-self:end}
- .rates article{grid-template-columns:1.15fr 1fr 1fr;gap:1.4rem}
- .rates article div:first-child{grid-column:auto}
  .portfolio{gap:2vw}
  .thumb{aspect-ratio:1.3}
 }
@@ -450,20 +486,24 @@ body:has(dialog[open]){overflow:hidden}
 .direct-email a{display:block;width:fit-content;max-width:100%;text-underline-offset:.22em;text-decoration:underline;text-decoration-thickness:1px}
 @media print{
  html:has(body[data-page=pricing]){--paper:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}
- body[data-page=pricing] :is(.skip,header nav,.head-actions,footer,#privacy-choice,.pricing>.eyebrow,.price-intro,.closing,.rate-pick .ar){display:none}
+ body[data-page=pricing] :is(.skip,header nav,.head-actions,footer,#privacy-choice,.price-intro nav,.closing .pill,.rate-pick .ar){display:none}
  body[data-page=pricing] .mast.wrap{width:100%;min-height:0;display:flex;justify-content:center}
  body[data-page=pricing] .tr-lockup{font-size:15pt}
  .wrap.pricing{width:100%;padding:0}
  .pricing h1{text-align:center;font-size:32pt;margin:15pt 0 19pt}
- .rates article{grid-template-columns:1.15fr 1fr 1fr;gap:12pt;padding:12pt 0;break-inside:avoid}
- .rates article div:first-child{grid-column:auto;display:block}
- .rates h2{font-size:18pt;margin:0 0 4pt}
- .rates h3{font-size:9pt}
+ .price-intro{display:block;margin-bottom:12pt}
+ .rate-head{break-after:avoid;padding-bottom:6pt}
+ .rates+.rates{margin-top:18pt}
+ .rates article{padding:9pt 0;break-inside:avoid}
+ .rates h2{font-size:20pt}
+ .rates h3{font-size:16pt}
  .rate-pick{min-height:0;margin:2pt 0 4pt}
  .rates strong{font-size:19pt}
  .rates p,.rates s{font-size:9pt;line-height:1.4}
  .notes{grid-template-columns:1fr 1fr;gap:14pt 20pt;margin:14pt 0 0}
- .notes .film-terms{padding:9pt 12pt}
+ .film-terms{padding:9pt 12pt}
+ .pricing .closing{padding-block:12pt;break-inside:avoid}
+ .pricing .closing h2{font-size:19pt}
  .notes h2{font-size:18pt;margin:0 0 4pt}
  .notes p{font-size:9pt;line-height:1.5}
  .pricing .rates a,.pricing .notes{break-inside:avoid}
