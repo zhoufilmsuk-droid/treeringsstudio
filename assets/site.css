@@ -327,20 +327,21 @@ footer{background:var(--ink);color:var(--paper);padding:3.4rem 0 2rem}
 .wrap.pricing{padding-top:clamp(1.9rem,4vw,4.5rem)}
 .price-intro{display:grid;gap:1rem;margin-bottom:clamp(2.1rem,5vw,4.8rem)}
 .pricing h1{margin:0;font-size:calc(clamp(2.65rem,12vw,5.9rem) * var(--title-scale,1))}
-.pricing em,.rate-pick,.rate-title h3{color:var(--accent)}
-.price-intro p{max-width:53ch;color:var(--soft);text-wrap:pretty;font-size:clamp(.91rem,1.12vw,1rem)}
-.price-intro nav{display:flex;gap:clamp(.6rem,2.3vw,2.2rem);justify-content:space-between;flex-wrap:wrap;align-self:end}
-.price-intro a{display:inline-flex;align-items:center;gap:.36em;color:var(--accent);font-size:clamp(.78rem,1.05vw,.94rem);font-weight:500;min-height:44px}
+.pricing em,.rate-pick,.rate-head h2{color:var(--accent)}
+.price-intro p{max-width:49ch;color:var(--soft);text-wrap:pretty;font-size:clamp(.91rem,1.12vw,1rem)}
+.price-intro p a{color:var(--accent);text-decoration:underline;text-underline-offset:.2em;text-decoration-color:var(--copper);white-space:nowrap}
+.price-intro nav{display:flex;gap:clamp(.35rem,1.4vw,1.7rem);justify-content:space-between;flex-wrap:wrap;align-self:end}
+.price-intro nav a{display:inline-flex;align-items:center;gap:.28em;color:var(--accent);font-size:clamp(.77rem,1.05vw,.94rem);font-weight:500;min-height:44px}
 .price-intro .ar{width:1.12em;height:1.12em;color:var(--copper);transform:rotate(90deg)}
 .price-intro a:hover .ar{transform:translateY(3px) rotate(90deg)}
-.rates+.rates{margin-top:clamp(3.2rem,6vw,6rem)}
-.rate-head{border-bottom:1px solid var(--ink);padding-bottom:1rem}
-.rate-head h2{font-style:italic;font-size:clamp(2.45rem,3.85vw,3.6rem);letter-spacing:-.035em}
-.rate-head span{display:none}
-.rates article{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.7rem .6rem;align-items:center;padding:1.55rem 0;border-bottom:1px solid var(--line)}
-.rate-title{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;gap:.4rem .75rem;flex-wrap:wrap}
-.rate-title h3{font-size:clamp(1.65rem,7.7vw,2.35rem)}
-.rate-title p,.rate-details,.rate-price s{font-size:.84rem;line-height:1.6;color:var(--soft)}
+.rates{border-top:1px solid var(--line);padding-block:1.6rem}
+.price-intro+.rates{border-color:var(--ink)}
+.rate-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:.4rem .7rem;margin-bottom:1.15rem}
+.rate-head h2{font-size:clamp(1.65rem,7.7vw,2.35rem);text-wrap:balance}
+.rate-head p,.rate-details,.rate-price s{font-size:.84rem;line-height:1.6;color:var(--soft)}
+.rates article{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.48rem .55rem;align-items:center}
+.rates article+article{border-top:1px solid #ded8cd;padding-top:1rem;margin-top:1rem}
+.rates h3{font:600 .91rem/1.4 Manrope,Arial,sans-serif;letter-spacing:0}
 .rate-moments{grid-column:1/-1;font-size:.91rem;line-height:1.56;text-wrap:pretty}
 .rate-details{grid-column:1}
 .rate-price{grid-column:2;justify-self:end;text-align:right;white-space:nowrap}
@@ -356,36 +357,31 @@ footer{background:var(--ink);color:var(--paper);padding:3.4rem 0 2rem}
 .notes{display:grid;gap:1rem 4vw;border-top:1px solid var(--line)}
 .notes p{font-size:.95rem;line-height:1.8;margin:0;white-space:pre-line}
 @media(max-width:359px){
-  .rate-title{grid-column:1;display:block}
-  .rate-title h3{text-wrap:balance}
-  .rate-title p{margin-top:.3rem}
+  .price-intro .ar{display:none}
   .rate-details{grid-column:1/-1}
   .rate-price{grid-row:1}
 }
 @media(min-width:721px){
   .notes{grid-template-columns:1fr 1fr}
   .pricing h1{font-size:calc(clamp(4rem,6.5vw,5.9rem) * var(--title-scale,1))}
+  .price-intro nav{justify-content:start;column-gap:clamp(1rem,2vw,2rem)}
+  .rates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem min(5vw,4.5rem);padding-block:clamp(1.8rem,2.5vw,2.5rem)}
+  .rate-head{grid-column:1/-1;margin-bottom:.35rem}
+  .rate-head h2{font-size:clamp(1.9rem,2.65vw,2.5rem)}
+  .rate-head p{font-size:.94rem}
+  .rates article{grid-row:span 3;grid-template-rows:subgrid;row-gap:inherit}
+  .rates article+article{border:0;margin:0;padding:0}
+  .rates h3{font-size:1rem}
+  .rate-price{grid-row:1}
+  .rate-moments{grid-row:2;align-self:start;font-size:.94rem}
+  .rate-details{grid-area:3/1/4/-1;align-self:start;font-size:.88rem}
+}
+@media(min-width:960px){
   .price-intro{grid-template-columns:minmax(0,1fr) auto;column-gap:2rem}
   .price-intro h1{grid-column:1/-1}
-  .rate-head,.rates article{display:grid;grid-template-columns:1.08fr 1.4fr minmax(12.65rem,1fr) clamp(7.25rem,11.8vw,10.5rem);column-gap:min(2.6vw,2.75rem)}
-  .rate-head{align-items:baseline}
-  .rate-head span{display:block;color:var(--soft);font-size:.81rem}
-  .rate-head span:last-child{text-align:right}
-  .rates article{padding:clamp(1.45rem,2.45vw,2.35rem) 0}
-  .rate-title{grid-column:1;display:block}
-  .rate-title p{margin-top:.42rem}
-  .rate-title h3{font-size:clamp(1.8rem,2.5vw,2.25rem);text-wrap:balance}
-  .rate-moments{grid-column:2;max-width:39ch}
-  .rate-details{grid-column:3}
-  .rate-price{grid-column:4}
-}
-@media(min-width:721px) and (max-width:959px){
-  .rate-head,.rates article{grid-template-columns:minmax(0,1fr) 13rem 7.25rem}
-  .rate-head span:first-of-type{display:none}
-  .rate-title{display:flex}
-  .rate-moments{grid-column:1;grid-row:2}
-  .rate-details{grid-column:2;grid-row:1/3}
-  .rate-price{grid-column:3;grid-row:1/3}
+  .rates{grid-template-columns:.74fr repeat(2,minmax(0,1fr));column-gap:min(4.3vw,4rem)}
+  .rate-head{grid-area:1/1/4/2;display:block;padding-top:.25rem}
+  .rate-head p{margin-top:.55rem}
 }
 .stories{padding-bottom:var(--gap)}
 .section-head{gap:1rem;justify-content:space-between;flex-wrap:wrap;margin-bottom:2.5rem}
@@ -492,11 +488,10 @@ body:has(dialog[open]){overflow:hidden}
  .wrap.pricing{width:100%;padding:0}
  .pricing h1{text-align:center;font-size:32pt;margin:15pt 0 19pt}
  .price-intro{display:block;margin-bottom:12pt}
- .rate-head{break-after:avoid;padding-bottom:6pt}
- .rates+.rates{margin-top:18pt}
- .rates article{padding:9pt 0;break-inside:avoid}
+ .rates{padding:9pt 0;break-inside:avoid}
+ .rate-head{break-after:avoid}
  .rates h2{font-size:20pt}
- .rates h3{font-size:16pt}
+ .rates h3{font-size:11pt}
  .rate-pick{min-height:0;margin:2pt 0 4pt}
  .rates strong{font-size:19pt}
  .rates p,.rates s{font-size:9pt;line-height:1.4}
