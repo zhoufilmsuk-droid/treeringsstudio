@@ -1,0 +1,25 @@
+/* Also packaged with the separate, offline Gallery logo preview. */
+.tr-lockup{
+  --tr-base:clamp(1.42rem,2.25vw,2.6rem);
+  display:inline-flex;align-items:center;gap:.27em;white-space:nowrap;min-width:0;
+  font:400 calc(var(--tr-base) * var(--tr-wide))/1.02 "Cormorant Garamond",serif;
+  letter-spacing:-.042em;
+}
+.tr-lockup img{display:block;object-fit:contain;max-width:100%;height:1.5em}
+.tr-mark{width:1.5em;flex:none}
+.tr-full{width:auto}
+.tr-choice{min-width:0;max-width:100%}
+.tr-lockup .tr-ivory{filter:brightness(0) invert(.95) sepia(.09)}
+@media(min-width:721px){
+ .tr-lockup[data-desktop-mode=full] :is(.tr-choice,.tr-full)+.tr-mark,
+ .tr-lockup[data-desktop-mode=mark] :is(.tr-choice,.tr-full,.tr-name){display:none}
+ .tr-lockup{max-width:min(34vw,420px)}
+}
+@media(max-width:720px){
+ .tr-lockup[data-mobile-mode=full] :is(.tr-choice,.tr-full)+.tr-mark,
+ .tr-lockup[data-mobile-mode=mark] :is(.tr-choice,.tr-full,.tr-name){display:none}
+ .tr-lockup{font-size:min(calc(var(--tr-base) * var(--tr-small)),calc((89vw - 116px) / 8.5));max-width:calc(89vw - 116px)}
+ [data-mobile-align=center] .tr-lockup{font-size:min(calc(var(--tr-base) * var(--tr-small)),calc((89vw - 134px) / 8.5));max-width:calc(89vw - 134px)}
+}
+@media(max-width:375px){.tr-lockup{--tr-base:1.27rem}}
+@media(max-width:420px){.tr-choice .tr-full{height:min(2.15em,54px)}}
