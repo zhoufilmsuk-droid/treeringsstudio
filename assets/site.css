@@ -351,6 +351,12 @@ footer{background:var(--ink);color:var(--paper);padding:3.4rem 0 2rem}
 .rates strong{font:clamp(2rem,3.3vw,3.1rem)/1.08 var(--serif);letter-spacing:-.035em}
 .rate-pick:hover strong{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.16em}
 .film-terms{padding:1.45rem clamp(1.2rem,3vw,2.5rem);background:#e3e8de;color:var(--accent);font-size:.92rem;line-height:1.75;text-wrap:pretty}
+.pricing .rate-guide{padding:clamp(2.75rem,5vw,4.75rem) 0 0;gap:1.5rem min(4.3vw,4rem)}
+.rate-guide h2{font-size:clamp(2.5rem,4vw,3.75rem);text-wrap:balance}
+.rate-guide summary{min-height:52px;padding:.65rem 0;-webkit-tap-highlight-color:rgba(33,70,54,.08)}
+.rate-guide summary:after{color:var(--copper)}
+.rate-guide summary:hover,.rate-guide details[open] summary{color:var(--accent)}
+.rate-guide .text{padding:0 .75rem 1.2rem 0;font-size:.93rem;text-wrap:pretty}
 .pricing .closing{border-top:0;padding-block:clamp(3.2rem,6vw,6rem)}
 .pricing .closing h2{text-wrap:balance;font-size:clamp(2.25rem,4.2vw,4.25rem)}
 .pricing .closing p{max-width:59ch;text-wrap:pretty}
@@ -379,7 +385,9 @@ footer{background:var(--ink);color:var(--paper);padding:3.4rem 0 2rem}
 @media(min-width:960px){
   .price-intro{grid-template-columns:minmax(0,1fr) auto;column-gap:2rem}
   .price-intro h1{grid-column:1/-1}
-  .rates{grid-template-columns:.74fr repeat(2,minmax(0,1fr));column-gap:min(4.3vw,4rem)}
+  .rates,.pricing .rate-guide{grid-template-columns:.74fr repeat(2,minmax(0,1fr));column-gap:min(4.3vw,4rem)}
+  .rate-guide>div{grid-column:2/-1}
+  .rate-guide h2 em{display:block}
   .rate-head{grid-area:1/1/4/2;display:block;padding-top:.25rem}
   .rate-head p{margin-top:.55rem}
 }
@@ -497,6 +505,7 @@ body:has(dialog[open]){overflow:hidden}
  .rates p,.rates s{font-size:9pt;line-height:1.4}
  .notes{grid-template-columns:1fr 1fr;gap:14pt 20pt;margin:14pt 0 0}
  .film-terms{padding:9pt 12pt}
+ .pricing .rate-guide{display:none}
  .pricing .closing{padding-block:12pt;break-inside:avoid}
  .pricing .closing h2{font-size:19pt}
  .notes h2{font-size:18pt;margin:0 0 4pt}
