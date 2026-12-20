@@ -333,7 +333,7 @@ if (picker) {
   }
 }
 async function post(url,data) {
-  const failure=zh?'暂时无法确认工作室是否收到咨询，请直接发邮件联系。':'We couldn’t confirm receipt of your enquiry. Please email us directly.';
+  const failure=zh?'暂时无法确认工作室是否收到咨询。':'We couldn’t confirm receipt of your enquiry.';
   const controller=new AbortController();
   const timer=setTimeout(()=>controller.abort(),8000);
   let response, result;
@@ -481,6 +481,11 @@ if (form) {
   for(const field of all('input[type=radio]',form)) {
     if(params.get(field.name)===field.value) field.checked=true;
     field.addEventListener('change',plan);
+  }
+  const preference=all('[name=format]',form).find(input=>input.value===params.get('format'));
+  if (preference) {
+    preference.checked=true;
+    one('.enquiry-extras',form).open=true;
   }
   plan();
   date.addEventListener('input',()=>{
