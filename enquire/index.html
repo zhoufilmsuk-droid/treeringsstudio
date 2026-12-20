@@ -28,11 +28,13 @@
 <link rel="icon" href="../assets/mark-ink.svg">
 <link rel="icon" media="(prefers-color-scheme: dark)" href="../assets/mark-ivory.svg">
 <link rel="preload" as="font" type="font/woff2" href="../assets/CormorantGaramond-Regular.woff2" crossorigin>
-<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/site.css?v=20261220">
 <link rel="stylesheet" href="../assets/brand.css">
 
-<script defer src="../assets/site.js"></script>
+<script defer src="../assets/site.js?v=20261220"></script>
 </head>
+
+
 
 
 
@@ -199,6 +201,57 @@
 <div class="choices"><label><input type="radio" name="occasion" value="wedding" required checked><span>Wedding</span></label><label><input type="radio" name="occasion" value="engagement" required ><span>Engagement session</span></label><label><input type="radio" name="occasion" value="proposal" required ><span>Surprise proposal</span></label></div></fieldset>
 <fieldset><legend>What would you like to book?</legend>
 <div class="choices"><label><input type="radio" name="service" value="photography" required ><span>Photography</span></label><label><input type="radio" name="service" value="films" required ><span>Videography</span></label><label><input type="radio" name="service" value="both" required ><span>Photography &amp; videography</span></label></div></fieldset>
+
+<div class="coverage-picker" data-discount="8" hidden>
+
+  <span class="coverage-offer">Save 8% when you book both for the same wedding. You can choose different hours for each.</span>
+
+  <div class="coverage-options">
+
+    <label>Photography
+      <select data-coverage="photography">
+        <option value="">Choose coverage</option>
+
+        <option value="Register Office" data-hours="2 hours" data-price="£566">Register Office · 2h · £566</option>
+
+        <option value="Half Day" data-hours="3–5 hours" data-price="£766">Half Day · 3–5h · £766</option>
+
+        <option value="Full Day" data-hours="6–8 hours" data-price="£866">Full Day · 6–8h · £866</option>
+
+        <option value="Extended Full Day" data-hours="10–12 hours" data-price="£1,166">Extended Full Day · 10–12h · £1,166</option>
+
+      </select>
+    </label>
+
+    <label>Videography
+      <select data-coverage="films">
+        <option value="">Choose coverage</option>
+
+        <option value="Register Office" data-hours="2 hours" data-price="£599">Register Office · 2h · £599</option>
+
+        <option value="Half Day" data-hours="3–5 hours" data-price="£820">Half Day · 3–5h · £820</option>
+
+        <option value="Full Day" data-hours="6–8 hours" data-price="£1,060">Full Day · 6–8h · £1,060</option>
+
+        <option value="Extended Full Day" data-hours="10–12 hours" data-price="£1,240">Extended Full Day · 10–12h · £1,240</option>
+
+      </select>
+    </label>
+
+  </div>
+  <div class="coverage-summary" aria-live="polite" aria-atomic="true">
+    <div class="coverage-breakdown" hidden>
+      <div><span>Subtotal</span><span data-subtotal></span></div>
+      <div class="coverage-saving"><span>You save (8%)</span><span data-saving></span></div>
+    </div>
+    <div class="coverage-total">
+      <span>Estimated total</span>
+      <output>—</output>
+    </div>
+  </div>
+  <p class="coverage-note">Excludes any travel or accommodation charges. We’ll confirm the price in your quote.</p>
+</div>
+
 <div class="fields">
 <label>Your names<input name="names" autocomplete="name" required maxlength="150"></label>
 <label>Email address<input type="email" name="email" autocomplete="email" required maxlength="254"></label>
@@ -232,6 +285,7 @@
 </section>
 
 </main>
+
 <footer>
 <div class="wrap foot" data-desktop-align="left" data-mobile-align="left">
 <a class="brand" href="../" aria-label="Tree Rings Studio">

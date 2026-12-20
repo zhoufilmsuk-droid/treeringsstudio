@@ -28,11 +28,13 @@
 <link rel="icon" href="../assets/mark-ink.svg">
 <link rel="icon" media="(prefers-color-scheme: dark)" href="../assets/mark-ivory.svg">
 <link rel="preload" as="font" type="font/woff2" href="../assets/CormorantGaramond-Regular.woff2" crossorigin>
-<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/site.css?v=20261220">
 <link rel="stylesheet" href="../assets/brand.css">
 
-<script defer src="../assets/site.js"></script>
+<script defer src="../assets/site.js?v=20261220"></script>
 </head>
+
+
 
 
 
@@ -199,6 +201,57 @@
 <div class="choices"><label><input type="radio" name="occasion" value="wedding" required checked><span>婚礼</span></label><label><input type="radio" name="occasion" value="engagement" required ><span>订婚情侣拍摄</span></label><label><input type="radio" name="occasion" value="proposal" required ><span>惊喜求婚</span></label></div></fieldset>
 <fieldset><legend>想咨询哪项服务？</legend>
 <div class="choices"><label><input type="radio" name="service" value="photography" required ><span>仅摄影</span></label><label><input type="radio" name="service" value="films" required ><span>仅影片</span></label><label><input type="radio" name="service" value="both" required ><span>摄影和影片</span></label></div></fieldset>
+
+<div class="coverage-picker" data-discount="8" hidden>
+
+  <span class="coverage-offer">同一场婚礼同时预订摄影和摄像，合计优惠 8%，时长可分别选择。</span>
+
+  <div class="coverage-options">
+
+    <label>摄影
+      <select data-coverage="photography">
+        <option value="">时长待定</option>
+
+        <option value="Register Office" data-hours="2 hours" data-price="£566">Register Office · 2h · £566</option>
+
+        <option value="Half Day" data-hours="3–5 hours" data-price="£766">Half Day · 3–5h · £766</option>
+
+        <option value="Full Day" data-hours="6–8 hours" data-price="£866">Full Day · 6–8h · £866</option>
+
+        <option value="Extended Full Day" data-hours="10–12 hours" data-price="£1,166">Extended Full Day · 10–12h · £1,166</option>
+
+      </select>
+    </label>
+
+    <label>摄像
+      <select data-coverage="films">
+        <option value="">时长待定</option>
+
+        <option value="Register Office" data-hours="2 hours" data-price="£599">Register Office · 2h · £599</option>
+
+        <option value="Half Day" data-hours="3–5 hours" data-price="£820">Half Day · 3–5h · £820</option>
+
+        <option value="Full Day" data-hours="6–8 hours" data-price="£1,060">Full Day · 6–8h · £1,060</option>
+
+        <option value="Extended Full Day" data-hours="10–12 hours" data-price="£1,240">Extended Full Day · 10–12h · £1,240</option>
+
+      </select>
+    </label>
+
+  </div>
+  <div class="coverage-summary" aria-live="polite" aria-atomic="true">
+    <div class="coverage-breakdown" hidden>
+      <div><span>原价合计</span><span data-subtotal></span></div>
+      <div class="coverage-saving"><span>可节省 (8%)</span><span data-saving></span></div>
+    </div>
+    <div class="coverage-total">
+      <span>预估合计</span>
+      <output>—</output>
+    </div>
+  </div>
+  <p class="coverage-note">如需差旅，费用另计。最终金额以报价为准。</p>
+</div>
+
 <div class="fields">
 <label>你们的称呼<input name="names" autocomplete="name" required maxlength="150"></label>
 <label>联系邮箱<input type="email" name="email" autocomplete="email" required maxlength="254"></label>
@@ -232,6 +285,7 @@
 </section>
 
 </main>
+
 <footer>
 <div class="wrap foot" data-desktop-align="left" data-mobile-align="left">
 <a class="brand" href="../" aria-label="Tree Rings Studio">

@@ -5,7 +5,84 @@ const preview = document.body.dataset.preview === 'yes';
 const zh = document.documentElement.lang === 'zh-Hans';
 const params = new URLSearchParams(location.search);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+function playExample(container) {
+  const video = one('video.term-sample',container);
+  if (!video) return;
+  const link = one('.term-link',container);
+  if (link) link.onclick = ()=>video.pause();
+  video.muted = true;
+  video.preload = 'metadata';
+  if (!reduced.matches) video.play().catch(()=>{});
+}
+if (one('.rate-guide')) {
+  // Keep the glossary and direct links usable without duplicating media on page load.
+  function openTerm() {
+    const entry = document.getElementById(location.hash.slice(1));
+    if (entry?.matches('.rate-guide details')) entry.open = true;
+  }
+  for (const entry of all('.rate-guide details')) {
+    entry.addEventListener('toggle', () => {
+      if (entry.open) playExample(entry);
+      else one('video',entry)?.pause();
+    });
+  }
+  window.addEventListener('hashchange',openTerm);
+  openTerm();
+  for (const [i,link] of all('.rate-details a[href^="#term-"]').entries()) {
+    const entry = document.getElementById(link.hash.slice(1));
+    if (!entry) continue;
+    const group = link.closest('details');
+    const panel = document.createElement('div');
+    panel.className = 'inline-term';
+    panel.id = 'explanation-'+i;
+    panel.hidden = true;
+    link.parentElement.after(panel);
+    link.setAttribute('aria-controls',panel.id);
+    link.setAttribute('aria-expanded','false');
+    function closePanel(focus) {
+      panel.hidden = true;
+      panel.replaceChildren();
+      link.setAttribute('aria-expanded','false');
+      if (focus) link.focus({preventScroll:true});
+    }
+    link.addEventListener('click',e=>{
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      if (!panel.hidden) return closePanel(false);
+      const title = one('summary span',entry).textContent;
+      const close = document.createElement('button');
+      close.type = 'button';
+      close.textContent = '×';
+      close.setAttribute('aria-label','Close '+title);
+      close.onclick = ()=>closePanel(true);
+      // Only copy the definition and link. The media stays in Terms explained.
+      panel.append(close,one('.term-content',entry).cloneNode(true));
+      panel.hidden = false;
+      link.setAttribute('aria-expanded','true');
+    });
+    group.addEventListener('toggle',()=>{
+      if (!group.open && !panel.hidden) closePanel(false);
+    });
+    panel.onkeydown = link.onkeydown = e=>{
+      if (e.key==='Escape' && !panel.hidden) closePanel(true);
+    };
+  }
+}
 const menu = one('#menu'), toggle = one('.menu-button');
+const quickNav = one('.quick-nav');
+if (quickNav) {
+  let lastY = scrollY;
+  const phone = matchMedia('(max-width:720px)');
+  window.addEventListener('scroll',()=>{
+    const y = Math.max(0,scrollY);
+    if (!phone.matches || y<140 || y+innerHeight>=document.documentElement.scrollHeight-20) {
+      quickNav.hidden = true;
+    } else if (Math.abs(y-lastY)<8) return;
+    else quickNav.hidden = y>lastY;
+    lastY = y;
+  },{passive:true});
+  quickNav.addEventListener('click',()=>{quickNav.hidden=true;});
+}
 let activeGroup;
 function showGroup(group) {
   if (activeGroup) {
@@ -33,6 +110,7 @@ for (const group of all('.nav-group')) {
 }
 function openMenu(value) {
   showGroup(null);
+  if (quickNav) quickNav.hidden = true;
   menu.hidden = !value;
   toggle.setAttribute('aria-expanded', String(value));
   toggle.setAttribute('aria-label', value ? 'Close menu' : 'Open menu');
@@ -182,6 +260,78 @@ if (viewer) {
     if (Math.abs(delta)>60) show(current + Math.sign(delta));
   };
 }
+// Both pickers use the current CMS prices. Only the coverage names travel in the URL.
+const picker = one('.coverage-picker');
+const coverage = all('[data-coverage]');
+const quoteLink = one('#together .pill');
+function setCoverageParams(url) {
+  for (const select of coverage) {
+    const key = select.dataset.coverage+'Package';
+    if (!picker.hidden && select.value) url.searchParams.set(key,select.value);
+    else url.searchParams.delete(key);
+  }
+}
+function selectedCoverage() {
+  return coverage.map(select=>select.selectedOptions[0]).filter(option=>option?.value);
+}
+function formatPounds(pence) {
+  return (pence/100).toLocaleString('en-GB',{style:'currency',currency:'GBP',minimumFractionDigits:pence%100?2:0});
+}
+function updateQuote() {
+  const options = selectedCoverage();
+  const breakdown = one('.coverage-breakdown',picker);
+  breakdown.hidden = true;
+  let estimate = '—';
+  if (options.length===2) {
+    const prices = options.map(o=>o.dataset.price.trim());
+    if (prices.every(p=>/^£\s*(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{1,2})?$/.test(p))) {
+      const pence = prices.reduce((sum,p)=>sum+Math.round(Number(p.replace(/[£,\s]/g,''))*100),0);
+      const saving = Math.round(pence*Number(picker.dataset.discount)/100);
+      one('[data-subtotal]',breakdown).textContent = formatPounds(pence);
+      one('[data-saving]',breakdown).textContent = formatPounds(saving);
+      breakdown.hidden = false;
+      estimate = formatPounds(pence-saving);
+    } else estimate = zh?'单独报价':'On request';
+  }
+  one('output',picker).value = estimate;
+  if (quoteLink) {
+    const url = new URL(quoteLink.href);
+    setCoverageParams(url);
+    quoteLink.href = url.href;
+  }
+  const duration = one('#enquiry [name=duration]');
+  if (duration) {
+    const separate = !picker.hidden && options.length>0;
+    duration.closest('label').hidden = separate;
+    duration.disabled = separate || duration.closest('[data-for]').hidden;
+  }
+}
+function coverageNote() {
+  if (!picker || picker.hidden || !selectedCoverage().length) return '';
+  const parts = coverage.map(select=>{
+    const option = select.selectedOptions[0];
+    const name = select.dataset.coverage==='films'?'Film':'Photo';
+    if (!option?.value) return name+' TBC';
+    return name+' '+option.value+(option.dataset.hours?' ('+option.dataset.hours+')':'');
+  });
+  const price = one('output',picker).value;
+  if (price.startsWith('£')) {
+    parts.push('Save '+one('[data-saving]',picker).textContent+' ('+picker.dataset.discount+'%)','Est. '+price);
+  }
+  return parts.join(' · ');
+}
+if (picker) {
+  for (const select of coverage) {
+    const name = params.get(select.dataset.coverage+'Package');
+    if (name && [...select.options].some(o=>o.value===name)) select.value = name;
+    select.addEventListener('change',updateQuote);
+  }
+  if (quoteLink) {
+    picker.hidden = false;
+    updateQuote();
+    window.addEventListener('pageshow',updateQuote);
+  }
+}
 async function post(url,data) {
   const failure=zh?'暂时无法确认工作室是否收到咨询，请直接发邮件联系。':'We couldn’t confirm receipt of your enquiry. Please email us directly.';
   const controller=new AbortController();
@@ -315,12 +465,17 @@ if (form) {
   if(["Register Office","Half Day","Full Day","Extended Full Day"].includes(planName)) message.defaultValue=zh?"我们想了解 "+planName+" 套餐。":"We’re interested in the "+planName+" package.";
   function plan() {
     const occasion = form.elements.occasion.value;
+    const service = form.elements.service.value;
     if (message.defaultValue && (!message.value || message.value===message.defaultValue)) {
-      message.value=occasion==='wedding' ? message.defaultValue : '';
+      message.value=occasion==='wedding' && (!params.has('service') || params.get('service')===service) ? message.defaultValue : '';
     }
     for (const label of all('[data-for]',form)) {
       label.hidden=!label.dataset.for.split(' ').includes(occasion);
       for (const field of all('input,textarea,select',label)) field.disabled=label.hidden;
+    }
+    if (picker) {
+      picker.hidden = occasion!=='wedding' || service!=='both';
+      updateQuote();
     }
   }
   for(const field of all('input[type=radio]',form)) {
@@ -328,14 +483,6 @@ if (form) {
     field.addEventListener('change',plan);
   }
   plan();
-  for(const a of all('.language a,.head-actions .lang,.mobile-enquire,#menu .menu-zh')) {
-    a.addEventListener('click',()=>{
-      const url=new URL(a.href);
-      for (const k of ['occasion','service']) if(form.elements[k].value) url.searchParams.set(k,form.elements[k].value);
-      if (params.has('package') && form.elements.occasion.value==='wedding') url.searchParams.set('package',params.get('package'));
-      a.href=url.href;
-    });
-  }
   date.addEventListener('input',()=>{
     const n=date.value.replace(/\D/g,'').slice(0,8);
     date.value=[n.slice(0,2),n.slice(2,4),n.slice(4)].filter(Boolean).join('/');
@@ -344,6 +491,45 @@ if (form) {
     const valid=!n || n.length===8 && dt.getFullYear()===year && dt.getMonth()===month-1 && dt.getDate()===day;
     date.setCustomValidity(valid?'':zh?'请输入有效日期（日/月/年）':'Enter a valid date in DD/MM/YYYY format.');
   });
+  // Carry the draft across an explicit same-tab switch only. Personal fields stay out of URLs.
+  const transferKey = 'tr-enquiry-switch';
+  const transferFields = ['names','email','date','preferredDate','venue','guests','duration','timeline','proposalPlan','message'];
+  const pending = saved('sessionStorage',transferKey);
+  if (pending) {
+    saved('sessionStorage',transferKey,null);
+    let draft;
+    try { draft = JSON.parse(pending); } catch {}
+    if (draft?.target===location.pathname+location.search && Date.now()-draft.time<60000) {
+      for (const name of transferFields) {
+        if (typeof draft.values?.[name]==='string') form.elements[name].value=draft.values[name];
+      }
+      for (const input of all('[name=format]',form)) input.checked=draft.formats.includes(input.value);
+      form.elements.consent.checked = draft.consent===true;
+      one('.enquiry-extras',form).open = draft.open===true;
+      date.dispatchEvent(new Event('input'));
+    }
+  }
+  for (const a of all('.language a,.head-actions a,#menu a,footer nav a')) {
+    const url = new URL(a.href);
+    if (url.origin!==location.origin || !/\/enquire(?:-zh)?\/?$/.test(url.pathname)) continue;
+    a.addEventListener('click',e=>{
+      if (form.hidden || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+      for (const key of ['occasion','service']) if (form.elements[key].value) url.searchParams.set(key,form.elements[key].value);
+      if (params.has('package') && form.elements.occasion.value==='wedding' && params.get('service')===form.elements.service.value) {
+        url.searchParams.set('package',params.get('package'));
+      }
+      setCoverageParams(url);
+      const values = {};
+      for (const name of transferFields) values[name]=form.elements[name].value;
+      if (message.value===message.defaultValue) delete values.message;
+      saved('sessionStorage',transferKey,JSON.stringify({
+        target:url.pathname+url.search, time:Date.now(), values,
+        formats:all('[name=format]:checked',form).map(input=>input.value),
+        consent:form.elements.consent.checked, open:one('.enquiry-extras',form).open
+      }));
+      a.href=url.href;
+    });
+  }
   form.addEventListener('submit',async e=>{
     e.preventDefault();
     const submit = one('[type=submit]',form);
@@ -354,11 +540,17 @@ if (form) {
       date:data.get('date')||data.get('preferredDate')||'',
       timeline:data.get('timeline')||data.get('proposalPlan')||'',
       analytics:permitted,tracking:permitted?tracking:{}};
+    const selection = coverageNote();
+    if (selection) {
+      if (selection.length<=120) payload.duration=selection;
+      else payload.message=selection+'\n'+payload.message;
+    }
     submit.disabled=true;
     result.hidden=true;
     try {
       const reply=await post('https://tree-rings-studio-v2.fangzhouzouuk.chatgpt.site/api/enquiry',{...payload,notification:'browser'});
       const notified=!reply.notification || await notifyStudio(reply.notification,payload);
+      saved('sessionStorage',transferKey,null);
       form.hidden=true;
       result.classList.remove('error');
       result.textContent=zh?'谢谢，已收到你们的咨询。':'Thank you. We’ve received your enquiry.';
