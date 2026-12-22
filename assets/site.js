@@ -97,14 +97,21 @@ function showGroup(group) {
 }
 for (const group of all('.nav-group')) {
   const button = one('button',group);
-  button.onclick = () => showGroup(group === activeGroup ? null : group);
+  const desktop = group.closest('.desktop');
+  button.onclick = e => {
+    // A mouse click after hover keeps the dropdown open. Touch and keyboard toggle it.
+    const mouse = desktop && e.detail > 0 && (!e.pointerType || e.pointerType === 'mouse');
+    showGroup(group === activeGroup && !mouse ? null : group);
+  };
   group.addEventListener('focusout', e => {
+    // Keep the next mobile button in place until its tap has completed.
+    if (!desktop && (!e.relatedTarget || e.relatedTarget.matches('.nav-group > button:not(:focus-visible)'))) return;
     if (activeGroup === group && !group.contains(e.relatedTarget)) showGroup(null);
   });
-  if (group.closest('.desktop')) {
+  if (desktop) {
     group.onpointerenter = e => { if(e.pointerType === 'mouse') showGroup(group); };
     group.onpointerleave = e => {
-      if(e.pointerType === 'mouse' && activeGroup === group && !group.matches(':focus-within')) showGroup(null);
+      if(e.pointerType === 'mouse' && activeGroup === group && !group.querySelector(':focus-visible')) showGroup(null);
     };
   }
 }
