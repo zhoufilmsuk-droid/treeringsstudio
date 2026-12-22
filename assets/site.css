@@ -321,6 +321,12 @@ footer{background:var(--ink);color:var(--paper);padding:3.4rem 0 2rem}
 .foot{display:grid;gap:2rem}
 .foot nav,.contacts,.legal{gap:.85rem 1.55rem;flex-wrap:wrap;font-size:.88rem}
 .contacts{grid-column:1/-1}
+.contacts a:focus-visible{outline-color:currentColor}
+@media(max-width:560px){
+ .contacts{row-gap:0}
+ .contacts a{display:inline-flex;align-items:center;min-height:44px;gap:.25em}
+ .contacts a[href^="mailto:"]{flex-basis:100%}
+}
 .legal{grid-column:1/-1;border-top:1px solid #ffffff45;padding-top:1.4rem;font-size:.76rem}
 .legal span{margin-right:auto}
 #privacy-choice{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:1.1rem var(--side);gap:.75rem;font-size:.82rem;background:var(--paper);border-top:1px solid var(--line)}
@@ -627,6 +633,32 @@ body:has(dialog[open]){overflow:hidden}
  .notes h2{font-size:18pt;margin:0 0 4pt}
  .notes p{font-size:9pt;line-height:1.5}
  .pricing .rates a,.pricing .notes{break-inside:avoid}
+}
+
+.foot :is(nav,.contacts) a:focus-visible,.foot .legal :focus-visible{outline-color:currentColor}
+.foot .contacts a{display:inline-flex;align-items:center;gap:.3em}
+.foot .contacts .ar{width:1.2em;height:1.2em}
+.foot .legal{color:#d5d2ca}
+@media(max-width:720px){
+  footer{padding-block:2.75rem 1.75rem}
+  .foot{gap:1.6rem}
+  .foot nav,.foot .contacts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 1.25rem}
+  .foot nav{grid-template-rows:repeat(4,auto);grid-auto-flow:column}
+  .foot nav a,.foot .contacts a{min-height:44px;display:flex;align-items:center;justify-self:start;max-width:100%}
+  .foot .contacts{border-top:1px solid #ffffff33;padding-top:1.25rem}
+  .foot .contacts a[href^="mailto:"],.foot .contacts a[href^="tel:"]{grid-column:1/-1;font-size:1rem}
+  .foot .legal{padding-top:1.2rem;gap:.6rem 1.25rem}
+  .foot .legal:has(.privacy-open:not([hidden])) span{width:100%}
+}
+@media(min-width:721px){
+  .foot{row-gap:2.4rem}
+  .foot nav{column-gap:clamp(1.55rem,2.55vw,3.75rem)}
+  .foot .contacts{column-gap:clamp(2rem,3vw,3.75rem);width:100%}
+  .foot .contacts a[href^="mailto:"]{margin-right:auto;font-size:1rem}
+}
+@media(min-width:721px) and (max-width:959px){
+  .foot[data-desktop-align=left]{grid-template-columns:1fr;row-gap:2rem}
+  .foot[data-desktop-align=left] nav{justify-self:stretch;justify-content:space-between}
 }
 
 .email-enquiry{display:grid;justify-items:start;gap:1.2rem;align-content:center;max-width:48ch}.email-enquiry .direct-email{user-select:all;overflow-wrap:anywhere}.email-actions{display:flex;gap:1.1rem;flex-wrap:wrap}
