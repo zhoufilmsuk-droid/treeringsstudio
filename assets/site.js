@@ -216,7 +216,7 @@ if (filmStrip) {
     wide.addEventListener('change',()=>{resetHover();syncPreviews();});
   }
 }
-for (const track of all('.track')) {
+for (const track of all('.carousel:not(.photo-deck) .track')) {
   const slides = [...track.children];
   const controls = one('.controls',track.parentElement);
   let position = 0;
@@ -241,32 +241,7 @@ for (const track of all('.track')) {
     inView.observe(v);
   }
 }
-const viewer = one('.lightbox');
-if (viewer) {
-  const shots = all('[data-zoom]'), img = one('img',viewer);
-  let current = 0, start;
-  function show(index) {
-    current = (index + shots.length) % shots.length;
-    img.src = shots[current].dataset.zoom;
-    img.alt = one('img', shots[current]).alt;
-    if(!viewer.open) viewer.showModal();
-  }
-  shots.forEach((b,i) => b.onclick = () => show(i));
-  const [close,prev,next] = all('button',viewer);
-  close.onclick = ()=>viewer.close();
-  if(shots.length<2) prev.hidden = next.hidden = true;
-  prev.onclick = () => show(current-1);
-  next.onclick = () => show(current+1);
-  viewer.onkeydown = e => {
-    if(e.key === 'ArrowLeft') show(current-1);
-    if(e.key === 'ArrowRight') show(current+1);
-  };
-  viewer.ontouchstart = e => start = e.touches[0].clientX;
-  viewer.ontouchend = e => {
-    const delta = start - e.changedTouches[0].clientX;
-    if (Math.abs(delta)>60) show(current + Math.sign(delta));
-  };
-}
+mountPhotographs(document);
 // Both pickers use the current CMS prices. Only the coverage names travel in the URL.
 const picker = one('.coverage-picker');
 const coverage = all('[data-coverage]');

@@ -25,11 +25,12 @@
 <link rel="icon" href="./assets/mark-ink.svg">
 <link rel="icon" media="(prefers-color-scheme: dark)" href="./assets/mark-ivory.svg">
 <link rel="preload" as="font" type="font/woff2" href="./assets/CormorantGaramond-Regular.woff2" crossorigin>
-<link rel="stylesheet" href="./assets/site.css?v=20261222b">
+<link rel="stylesheet" href="./assets/site.css?v=20261226d">
 <link rel="stylesheet" href="./assets/brand.css">
 <link rel="stylesheet" href="./assets/atlas.css?v=20261220c">
 
-<script defer src="./assets/site.js?v=20261222c"></script>
+<script defer src="./assets/photographs.js"></script>
+<script defer src="./assets/site.js?v=20261226d"></script>
 <link rel="stylesheet" href="./assets/films.css">
 <script defer src="./assets/films.js"></script>
 </head>
@@ -74,11 +75,11 @@
 <button type="button" aria-controls="desktop-photography" aria-expanded="false">Photography</button>
 <div class="service-menu" id="desktop-photography" hidden>
 
-<a class="" href="./photography/" >Wedding photography</a>
+<a class=""  href="./photography/" >Wedding photography</a>
 
-<a class="" href="./engagement/photography/" >Engagement</a>
+<a class=""  href="./engagement/photography/" >Engagement</a>
 
-<a class="" href="./film-photography/" >Film photography</a>
+<a class=""  href="./film-photography/" >Film photography</a>
 
 </div>
 </div>
@@ -91,11 +92,11 @@
 <button type="button" aria-controls="desktop-films" aria-expanded="false">Films</button>
 <div class="service-menu" id="desktop-films" hidden>
 
-<a class="" href="./films/" >Wedding films</a>
+<a class=""  href="./films/" >Wedding films</a>
 
-<a class="" href="./engagement/films/" >Engagement</a>
+<a class=""  href="./engagement/films/" >Engagement</a>
 
-<a class="" href="./super-8/" >Super 8</a>
+<a class=""  href="./super-8/" >Super 8</a>
 
 </div>
 </div>
@@ -132,11 +133,11 @@
 <button type="button" aria-controls="mobile-photography" aria-expanded="false">Photography</button>
 <div class="service-menu" id="mobile-photography" hidden>
 
-<a class="" href="./photography/" >Wedding photography</a>
+<a class=""  href="./photography/" >Wedding photography</a>
 
-<a class="" href="./engagement/photography/" >Engagement</a>
+<a class=""  href="./engagement/photography/" >Engagement</a>
 
-<a class="" href="./film-photography/" >Film photography</a>
+<a class=""  href="./film-photography/" >Film photography</a>
 
 </div>
 </div>
@@ -149,11 +150,11 @@
 <button type="button" aria-controls="mobile-films" aria-expanded="false">Films</button>
 <div class="service-menu" id="mobile-films" hidden>
 
-<a class="" href="./films/" >Wedding films</a>
+<a class=""  href="./films/" >Wedding films</a>
 
-<a class="" href="./engagement/films/" >Engagement</a>
+<a class=""  href="./engagement/films/" >Engagement</a>
 
-<a class="" href="./super-8/" >Super 8</a>
+<a class=""  href="./super-8/" >Super 8</a>
 
 </div>
 </div>
@@ -187,14 +188,20 @@
 
 
 
+
+
 <section class="spread wrap title-only photo-cover photo-left">
 <div class="spread-intro">
 
 
 
-<div class="carousel cover-photo" aria-label="Selected work" aria-roledescription="carousel">
+<div class="carousel cover-photo photo-deck" role="region" aria-label="Wedding photographs" aria-roledescription="carousel"
+ data-delay="0" style="--fade:700ms" data-magnify="1">
 <div class="track">
-<div class="slide">
+
+<div class="slide current" aria-hidden="false"
+ style="--dx:50%;--dy:44%" data-zoom="./assets/620fddae7097e9d5f7c107474d67959f.webp">
+
 
 <picture style="--mx:50%;--my:44%">
 
@@ -202,7 +209,25 @@
 </picture>
 
 </div>
+
+<div class="slide" aria-hidden="true"
+ style="--dx:50%;--dy:44%" data-zoom="./assets/a7c725358cd7cf9c623fe63698300293.webp">
+
+<template>
+<picture style="--mx:50%;--my:50%">
+
+<img src="./assets/a7c725358cd7cf9c623fe63698300293-480.webp" data-full-sizes="./assets/a7c725358cd7cf9c623fe63698300293-480.webp 480w, ./assets/a7c725358cd7cf9c623fe63698300293-860.webp 860w, ./assets/a7c725358cd7cf9c623fe63698300293-1440.webp 1440w" sizes="(max-width:720px) 90vw, min(54vw, 960px)" alt="Two hands with wedding rings around a bouquet tied with red ribbon." loading="lazy">
+</picture>
+</template>
 </div>
+
+</div>
+<button class="enlarge" aria-label="View full photograph" aria-haspopup="dialog"></button>
+
+<button class="edge previous" aria-label="Previous slide"><svg class="ar left" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.15" aria-hidden="true"><path d="M3 13h19m-8-8 8 8-8 8"/></svg></button>
+<button class="edge following" aria-label="Next slide"><svg class="ar right" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.15" aria-hidden="true"><path d="M3 13h19m-8-8 8 8-8 8"/></svg></button>
+<div class="hairline" aria-hidden="true"><i style="width:50.0%"></i></div>
+
 
 </div>
 
@@ -217,10 +242,13 @@
 </div>
 </div>
 
+<dialog class="lightbox" aria-label="Photograph"><img alt=""><button aria-label="Close">×</button><button aria-label="Previous photograph"><svg class="ar left" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.15" aria-hidden="true"><path d="M3 13h19m-8-8 8 8-8 8"/></svg></button><button aria-label="Next photograph"><svg class="ar right" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.15" aria-hidden="true"><path d="M3 13h19m-8-8 8 8-8 8"/></svg></button></dialog>
 
 
 
-<section class="selection" aria-label="Services">
+
+
+<section class="selection" aria-label="Services" data-linked>
 <h2>Our <em>services</em></h2>
 <figure class="service-still">
 
@@ -230,34 +258,78 @@
 </picture>
 
 
+
+
+
+<template data-service="photo" data-device="desktop">
+
+
+<picture style="--mx:50%;--my:50%">
+
+<img src="./assets/620fddae7097e9d5f7c107474d67959f-480.webp" data-full-sizes="./assets/620fddae7097e9d5f7c107474d67959f-480.webp 480w, ./assets/620fddae7097e9d5f7c107474d67959f-860.webp 860w, ./assets/620fddae7097e9d5f7c107474d67959f-1440.webp 1440w" sizes="(max-width:720px) 94vw, 48vw" alt="" loading="lazy">
+</picture>
+
+
+
+</template>
+
+
+<template data-service="wedding" data-device="desktop">
+
+
+<picture style="--mx:50%;--my:50%">
+
+<img src="./assets/a7c725358cd7cf9c623fe63698300293-480.webp" data-full-sizes="./assets/a7c725358cd7cf9c623fe63698300293-480.webp 480w, ./assets/a7c725358cd7cf9c623fe63698300293-860.webp 860w, ./assets/a7c725358cd7cf9c623fe63698300293-1440.webp 1440w" sizes="(max-width:720px) 94vw, 48vw" alt="" loading="lazy">
+</picture>
+
+
+
+</template>
+
+
+<template data-service="films" data-device="desktop">
+
+<img src="./assets/film-2025-02.jpg" alt="">
+
+<video muted playsinline webkit-playsinline loop preload="none" aria-hidden="true" src="./assets/film-2025-02.mp4"></video>
+</template>
+
+
+<template data-service="highlight" data-device="desktop">
+
+<img src="./assets/film-2025-03.jpg" alt="">
+
+<video muted playsinline webkit-playsinline loop preload="none" aria-hidden="true" src="./assets/film-2025-03.mp4"></video>
+</template>
+
 </figure>
 
-<div class="pair" id="selected-work">
+<div class="pair"  id="selected-work">
 
 <div>
-<a class="service-link" href="./photography/"><h2>Photography</h2><svg class="ar right" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.15" aria-hidden="true"><path d="M3 13h19m-8-8 8 8-8 8"/></svg></a>
+<a class="service-link" data-slot="photo" href="./photography/"><h2>Photography</h2><svg class="ar right" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.15" aria-hidden="true"><path d="M3 13h19m-8-8 8 8-8 8"/></svg></a>
 <p>From a quiet registry ceremony to a full wedding day, we look for the small gestures that make it yours.</p>
 <div class="formats">
 
-<a class="small-link" href="./photography/" >Wedding photography</a>
+<a class="small-link" data-slot="wedding" href="./photography/" >Wedding photography</a>
 
-<a class="small-link" href="./engagement/photography/" >Engagement</a>
+<a class="small-link" data-slot="engagement" href="./engagement/photography/" >Engagement</a>
 
-<a class="small-link" href="./film-photography/" >Film photography</a>
+<a class="small-link" data-slot="analogue" href="./film-photography/" >Film photography</a>
 
 </div>
 </div>
 
 <div>
-<a class="service-link" href="./films/"><h2>Films</h2><svg class="ar right" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.15" aria-hidden="true"><path d="M3 13h19m-8-8 8 8-8 8"/></svg></a>
+<a class="service-link" data-slot="films" href="./films/"><h2>Films</h2><svg class="ar right" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.15" aria-hidden="true"><path d="M3 13h19m-8-8 8 8-8 8"/></svg></a>
 <p>The voices, the pauses and the laughter in between. A wedding film lets you hear them all again.</p>
 <div class="formats">
 
-<a class="small-link" href="./films/" >Wedding films</a>
+<a class="small-link" data-slot="highlight" href="./films/" >Wedding films</a>
 
-<a class="small-link" href="./engagement/films/" >Engagement</a>
+<a class="small-link" data-slot="couple" href="./engagement/films/" >Engagement</a>
 
-<a class="small-link" href="./super-8/" >Super 8</a>
+<a class="small-link" data-slot="super8" href="./super-8/" >Super 8</a>
 
 </div>
 </div>
