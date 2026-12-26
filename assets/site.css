@@ -702,16 +702,10 @@ body:has(dialog[open]){overflow:hidden}
 @media(max-width:720px){
  .photo-deck .slide img{object-position:var(--mx) var(--my)}
  .photo-deck .hairline{height:1.5px}
- .selection[data-linked] .service-still{position:sticky;top:0;align-self:start;z-index:2;background:var(--paper);height:32vh;height:clamp(135px,32svh,320px)}
- .selection[data-linked] .service-still img{width:100%;height:100%;object-fit:cover}
- .selection[data-linked] .pair a{scroll-margin-top:36svh}
+ .selection .service-still{display:none}
  .selection[data-linked] .formats{display:grid;justify-items:start;gap:0}
  .selection[data-linked] .formats a{min-height:44px}
- .selection[data-linked] .service-still{box-shadow:0 12px var(--paper)}
- .selection[data-linked] .pair{position:relative}
- .selection[data-linked] .service-still picture{height:100%}
 }
-@media(max-height:480px) and (max-width:720px){.selection[data-linked] .service-still{position:relative}}
 @media(prefers-reduced-motion:reduce){
  .photo-deck .track,.photo-deck .slide.current,.photo-deck .edge,.hairline i,.service-still .scene,.service-still video{transition:none!important;transform-origin:center}
  .photo-deck .track{transform:none!important}
