@@ -145,7 +145,14 @@ function mountPhotographs(doc) {
       const hd=new win.Image();hd.src=full;await ready(hd);
       if(viewer.open && seq===pending && hd.naturalWidth){img.src=full;transform()}
     };
-    if(!deck)slides.forEach((b,i)=>b.onclick=()=>change(i,true));
+    if(!deck){
+      const refresh=()=>{
+        slides.splice(0,slides.length,...all('[data-zoom]'));
+        slides.forEach((b,i)=>b.onclick=()=>change(i,true));
+        prev.hidden=next.hidden=slides.length<2
+      };
+      refresh();doc.addEventListener('display-photos',refresh);
+    }
     function restore(){
       if(scroll===undefined)return;
       if(prior===null)doc.body.removeAttribute('style');else doc.body.setAttribute('style',prior);
