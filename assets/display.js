@@ -4,7 +4,7 @@ function mountPublicWork(document,route){
  const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e};
  const legacy={'film-jing-full.mp4':'9e1b57fb9b21bd8efeb63f22b7825d19','film-super8-full.mp4':'032f8129d7dbad98bc57ba3b70044683'};
  function placements(groups){
-  const claimed=new Set(),deck=document.querySelector('.photo-deck .track');
+  const claimed=new Set(),deck=document.querySelector('.photo-deck:not([data-single-hero]) .track');
   for(const g of groups){
    const w=g.website;if(!w)continue;
    const media=new Map(g.media.map(m=>[m.id,m]));
@@ -185,6 +185,12 @@ function mountPublicWork(document,route){
  }
  function update(groups){
   if(!Array.isArray(groups)||!groups.every(g=>Array.isArray(g.media)))return;
+  // Keep the chosen cover independent of Gallery ordering, and honour withdrawal.
+  const hero=document.querySelector('.photo-deck[data-single-hero]');
+  if(hero?.dataset.singleHero && !groups.some(g=>g.media.some(m=>m.id===hero.dataset.singleHero))){
+    hero.closest('.spread')?.classList.remove('photo-cover');
+    hero.remove();
+  }
   activateSelections(groups);
   groups.sort((a,b)=>Number(!!b.website?.pin)-Number(!!a.website?.pin)||(b.website?.saved||0)-(a.website?.saved||0)||(a.filmOrder||0)-(b.filmOrder||0));
   placements(groups);
