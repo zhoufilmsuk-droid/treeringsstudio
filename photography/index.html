@@ -54,7 +54,37 @@
 }
 </style>
 
-<link rel="stylesheet" href="../assets/display.css?v=stories1"><script defer src="../assets/display.js?v=stories1"></script></head>
+
+
+<style>
+.service .intro:has(.photo-feature){padding-top:clamp(1.75rem,3.1vw,3.25rem)}
+.photo-lead{display:grid;grid-template-columns:1.22fr 1fr;align-items:end;gap:4%;margin-bottom:clamp(1.6rem,2.75vw,3rem)}
+.with-wall .intro .photo-lead h1{font-size:clamp(2.35rem,5.2vw,5.8rem);line-height:.99;letter-spacing:-.048em;margin:.65rem 0 0}
+.photo-lead p.text{padding-bottom:.17em;max-width:43ch;justify-self:end;margin:0;text-wrap:pretty}
+.photo-feature{display:block;width:100%;scroll-margin-top:6rem;text-decoration:none;color:inherit}
+.photo-feature img{display:block;width:100%;height:auto;aspect-ratio:2.5;object-fit:cover;object-position:var(--x) var(--y)}
+.photo-feature+.story-covers{margin-top:clamp(2.5rem,4.6vw,5rem)}
+@media(max-width:850px){.photo-feature img{aspect-ratio:1.88;object-position:50% 77%}}
+.photo-feature .credit{display:flex;align-items:center;gap:.7rem 1.3rem;padding-top:1rem}
+.photo-feature .pair-name{font:400 clamp(1.8rem,2.45vw,2.875rem)/1.07 var(--serif);letter-spacing:-.03em}
+.photo-feature .pair-name em{color:var(--accent)}
+.photo-feature .where{font-size:.89rem;color:var(--soft);padding-top:.32em}
+.photo-feature .view-story{display:inline-flex;align-items:center;justify-content:flex-end;gap:.65rem;margin-left:auto;font-size:.94rem;color:var(--accent);white-space:nowrap;min-height:44px}
+.photo-feature .view-story svg{width:1.02em;height:1.02em}
+.photo-feature:hover .view-story,.photo-feature:focus-visible .view-story{text-decoration:underline;text-underline-offset:.29em}
+@media(max-width:850px){
+ .photo-lead{display:block;margin-bottom:1.55rem}
+ .with-wall .intro .photo-lead h1{font-size:clamp(1.85rem,9.25vw,4.3rem);margin-top:.5rem;margin-bottom:1rem}
+ .photo-lead p.text{justify-self:start;font-size:1rem;line-height:1.64;max-width:47ch;padding:0}
+ .photo-feature .credit{display:grid;grid-template-columns:1fr auto;column-gap:.5rem;row-gap:.32rem;padding-top:.85rem}
+ .photo-feature .where{grid-column:1;font-size:clamp(.68rem,3vw,.84rem);padding:0}
+ .photo-feature .pair-name{font-size:clamp(1.46rem,6.6vw,2rem)}
+ .photo-feature .view-story{grid-column:2;grid-row:1/3;gap:.39rem;font-size:clamp(.74rem,3.3vw,.9rem)}
+}
+@media(max-width:620px){.photo-feature img{aspect-ratio:5/4;object-position:var(--mx) var(--my)}}
+</style>
+
+<link rel="stylesheet" href="../assets/display.css?v=stories1"><script defer src="../assets/display.js?v=photo-feature1"></script></head>
 
 
 
@@ -212,20 +242,26 @@
 <section class="wrap service with-wall">
 <div class="intro">
 
-
+<div class="photo-lead"><div>
 <a class="back-work" href="../#photos-heading"><svg class="ar left" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.15" aria-hidden="true"><path d="M3 13h19m-8-8 8 8-8 8"/></svg> Selected work</a>
 
 <h1>Wedding photography</h1>
+</div>
+<p class="text">We look for the moments you might miss on the day, like the look your parents exchange as you walk in or the squeeze of a hand just before your vows.</p>
+</div>
+
+<a class="photo-feature" id="story-marina-joe" href="../weddings/marina-joe/" data-story-slug="marina-joe" data-photo-key="9b8b14f23c26c2d032f724fe12275075" style="--x:50%;--y:85%;--mx:32%;--my:50%">
+  <img srcset="../assets/9b8b14f23c26c2d032f724fe12275075-480.webp 480w, ../assets/9b8b14f23c26c2d032f724fe12275075-860.webp 860w, ../assets/9b8b14f23c26c2d032f724fe12275075-1440.webp 1440w, ../assets/9b8b14f23c26c2d032f724fe12275075.webp 1800w" sizes="(max-width:620px) 92vw, min(90vw,1600px)" src="../assets/9b8b14f23c26c2d032f724fe12275075-1440.webp" alt="Marina and Joe relaxing on a green velvet bench beneath a golden mural at the Royal Pavilion in Brighton." fetchpriority="high">
+  <span class="credit">
+    <span class="pair-name">Marina <em>&amp;</em> Joe</span>
+    <span class="where">Royal Pavilion · Brighton</span>
+    <span class="view-story">View story <svg class="ar right" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.15" aria-hidden="true"><path d="M3 13h19m-8-8 8 8-8 8"/></svg></span>
+  </span>
+</a>
 
 
 
 <div class="photo-wall story-covers" data-cover-wall="photography">
-  
-  <a class="story-cover" id="story-marina-joe" data-story-slug="marina-joe" href="../weddings/marina-joe/">
-    <figure><img src="../assets/5595fd7f184fe67acb109baee06dc679-480.webp" data-full-sizes="../assets/5595fd7f184fe67acb109baee06dc679-480.webp 480w, ../assets/5595fd7f184fe67acb109baee06dc679-860.webp 860w, ../assets/5595fd7f184fe67acb109baee06dc679-1440.webp 1200w" sizes="(max-width:770px) 90vw, 45vw" loading="eager" alt=""></figure>
-    <span class="story-caption"><span class="story-name">Marina &amp; Joe</span><span class="story-action">View story <svg class="ar right" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.15" aria-hidden="true"><path d="M3 13h19m-8-8 8 8-8 8"/></svg></span></span>
-    <span class="work-place">Royal Pavilion · Brighton</span>
-  </a>
   
   <a class="story-cover" id="story-iris-will" data-story-slug="iris-will" href="../weddings/iris-will/">
     <figure><img src="../assets/cedffab41f12bf2693ada6809c9ce261-480.webp" data-full-sizes="../assets/cedffab41f12bf2693ada6809c9ce261-480.webp 480w, ../assets/cedffab41f12bf2693ada6809c9ce261-860.webp 860w, ../assets/cedffab41f12bf2693ada6809c9ce261-1440.webp 1440w" sizes="(max-width:770px) 90vw, 45vw" loading="eager" alt=""></figure>
@@ -234,7 +270,7 @@
   </a>
   
   <a class="story-cover" id="story-zhenru-mingrui" data-story-slug="zhenru-mingrui" href="../weddings/zhenru-mingrui/">
-    <figure><img src="../assets/ab43a0099b7158c318ca38d6b53c81c3-480.webp" data-full-sizes="../assets/ab43a0099b7158c318ca38d6b53c81c3-480.webp 480w, ../assets/ab43a0099b7158c318ca38d6b53c81c3-860.webp 860w, ../assets/ab43a0099b7158c318ca38d6b53c81c3-1440.webp 1440w" sizes="(max-width:770px) 90vw, 45vw" loading="lazy" alt=""></figure>
+    <figure><img src="../assets/ab43a0099b7158c318ca38d6b53c81c3-480.webp" data-full-sizes="../assets/ab43a0099b7158c318ca38d6b53c81c3-480.webp 480w, ../assets/ab43a0099b7158c318ca38d6b53c81c3-860.webp 860w, ../assets/ab43a0099b7158c318ca38d6b53c81c3-1440.webp 1440w" sizes="(max-width:770px) 90vw, 45vw" loading="eager" alt=""></figure>
     <span class="story-caption"><span class="story-name">Zhenru &amp; Mingrui</span><span class="story-action">View story <svg class="ar right" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.15" aria-hidden="true"><path d="M3 13h19m-8-8 8 8-8 8"/></svg></span></span>
     <span class="work-place">St John’s Church · London</span>
   </a>
@@ -267,7 +303,7 @@
 
 
 
-<p class="text">We look for the moments you might miss on the day, like the look your parents exchange as you walk in or the squeeze of a hand just before your vows.</p>
+
 
 
 

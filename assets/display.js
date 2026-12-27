@@ -191,6 +191,14 @@ function mountPublicWork(document,route){
     hero.closest('.spread')?.classList.remove('photo-cover');
     hero.remove();
   }
+  const feature=document.querySelector('.photo-feature');
+  if(feature && legacyKeys[feature.dataset.storySlug]){
+   const group=groups.find(g=>g.linked?.slug===feature.dataset.storySlug);
+   const linked=group?.linked;
+   const photo=group?.media.find(m=>linked.images[m.id]===feature.dataset.photoKey);
+   if(!photo || !linked.web.wall || !linked.web.order.includes(photo.id))feature.remove();
+   else feature.dataset.galleryMedia=photo.id;
+  }
   activateSelections(groups);
   groups.sort((a,b)=>Number(!!b.website?.pin)-Number(!!a.website?.pin)||(b.website?.saved||0)-(a.website?.saved||0)||(a.filmOrder||0)-(b.filmOrder||0));
   placements(groups);
