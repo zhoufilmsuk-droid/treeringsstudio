@@ -8,3 +8,5 @@
 .display-film h3{font:400 clamp(1.6rem,3vw,2.4rem)/1.1 var(--serif);margin:.85rem 0 .4rem}
 .display-film span{font-size:.85rem}
 @media(max-width:720px){.display-images{display:flex;flex-direction:column}.display-additions{margin:1.4rem auto 2rem}}
+.web-crop{object-position:var(--web-desktop)!important}.display-images .web-cover{grid-column:1/-1}.web-cover img,.display-film img.web-crop{aspect-ratio:16/9;object-fit:cover}.web-film{position:relative}.web-film video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.web-film video[hidden]{display:none}
+@media(max-width:720px){.web-crop{object-position:var(--web-mobile)!important}.web-cover img,.display-film img.web-crop{aspect-ratio:3/4}.display-images button{width:100%}}

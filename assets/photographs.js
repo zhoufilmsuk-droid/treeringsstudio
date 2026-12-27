@@ -68,6 +68,10 @@ function mountPhotographs(doc) {
     if(viewer && (open||viewer.open))showPhoto(item,image,seq);
     neighbours();schedule();
   }
+  if(deck)doc.addEventListener('display-slides',()=>{
+    slides.splice(0,slides.length,...all('.slide',deck));
+    const bar=one('.hairline i',deck);if(bar)bar.style.width=100/slides.length+'%';
+  });
   function step(direction){pause();change(target+direction)}
   if(deck){
     const enlarge=one('.enlarge',deck);
