@@ -43,7 +43,34 @@
 <script defer src="../assets/photographs.js?v=stories1"></script>
 <script defer src="../assets/site.js?v=20261226d"></script>
 
-<link rel="stylesheet" href="../assets/display.css?v=stories1"><script defer src="../assets/display.js?v=stories1"></script></head>
+<link rel="stylesheet" href="../assets/display.css?v=stories1"><script defer src="../assets/display.js?v=stories1"></script><style>
+.service .intro:has(.film-feature){padding-top:clamp(1.75rem,3.1vw,3.25rem)}
+.film-lead{display:grid;grid-template-columns:1.14fr 1fr;align-items:end;gap:2.5%;margin-bottom:clamp(1.6rem,2.75vw,3rem)}
+.film-lead h1{font-size:clamp(3.35rem,6.35vw,7.4rem);line-height:.99;letter-spacing:-.048em;margin:1.1rem 0 0}
+.film-lead p.text{padding-bottom:.17em;max-width:45ch;justify-self:end;margin:0;text-wrap:pretty}
+.film-feature{display:block;width:100%;text-decoration:none;color:inherit}
+.film-feature picture{display:block;position:relative}
+.film-feature img{display:block;width:100%;height:auto;aspect-ratio:30/13;object-fit:cover;object-position:37% 50%}
+@media(min-width:851px){.film-feature img{max-height:clamp(350px,53svh,749px);object-position:37% 43%}}
+.film-feature .credit{display:flex;align-items:center;gap:.7rem 1.3rem;padding-top:1rem}
+.film-feature .pair-name{font:400 clamp(1.8rem,2.45vw,2.875rem)/1.07 var(--serif);letter-spacing:-.03em}
+.film-feature .pair-name em{color:var(--accent)}
+.film-feature .where{font-size:.89rem;color:var(--soft);padding-top:.32em}
+.film-feature .watch{display:inline-flex;align-items:center;justify-content:flex-end;gap:.65rem;margin-left:auto;font-size:.94rem;color:var(--accent);white-space:nowrap;min-height:44px}
+.film-feature .watch svg{width:1.02em;height:1.02em}
+.film-feature:hover .watch,.film-feature:focus-visible .watch{text-decoration:underline;text-underline-offset:.29em}
+@media(max-width:850px){
+ .film-lead{display:block;margin-bottom:1.55rem}
+ .film-lead h1{font-size:clamp(2.8rem,12.4vw,4.65rem);margin-top:.85rem;margin-bottom:1.2rem}
+ .film-lead p.text{justify-self:start;font-size:1rem;line-height:1.64;max-width:47ch;padding:0}
+ .film-feature .credit{display:grid;grid-template-columns:1fr auto;column-gap:.5rem;row-gap:.32rem;padding-top:.85rem}
+ .film-feature .where{grid-column:1;font-size:clamp(.68rem,3vw,.84rem);padding:0}
+ .film-feature .pair-name{font-size:clamp(1.46rem,6.6vw,2rem)}
+ .film-feature .watch{grid-column:2;grid-row:1/3;gap:.39rem;font-size:clamp(.74rem,3.3vw,.9rem)}
+}
+@media(max-width:620px){.film-feature img{aspect-ratio:1.46;object-position:26% 50%}.film-feature+.work-row{margin-top:2.9rem}}
+</style>
+</head>
 
 
 
@@ -201,8 +228,19 @@
 <section class="wrap service">
 <div class="intro">
 
-<p class="eyebrow">Brighton &amp; London</p>
-<h1>Wedding films</h1><p class="text">The pause before you say “I do”. A familiar laugh from the back row. A wedding film lets you hear it all again.</p>
+<div class="film-lead"><div><p class="eyebrow">Brighton &amp; London</p>
+<h1>Wedding films</h1></div><p class="text">The pause before you say “I do”. A familiar laugh from the back row. A wedding film lets you hear it all again.</p>
+</div>
+
+<a class="film-feature" href="https://gallery.treeringsstudio.com/website-film/faaed2cfcf314510c40dc621a4ae5ee0/" aria-label="Watch Rebecca &amp; Hal’s wedding film · St Mary’s Church · Lewes">
+
+<picture style="--mx:50%;--my:50%">
+
+<img src="../assets/c2af128db7f06e0ca7243d752d869a8d-480.webp" data-full-sizes="../assets/c2af128db7f06e0ca7243d752d869a8d-480.webp 480w, ../assets/c2af128db7f06e0ca7243d752d869a8d-860.webp 860w, ../assets/c2af128db7f06e0ca7243d752d869a8d-1440.webp 1440w" sizes="(max-width:620px) 146vw, min(95vw, 1600px)" alt="Rebecca and Hal travelling in an open-top car in Lewes, her veil caught in the wind." fetchpriority="high">
+</picture>
+
+<span class="credit"><span class="pair-name">Rebecca <em>&amp;</em> Hal</span><span class="where">St Mary’s Church · Lewes</span><span class="watch"><svg aria-hidden="true" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"><path d="M4 2.2 15.2 9 4 15.8Z"/></svg>Watch film</span></span></a>
+
 
 
 <section class="work-row films" aria-labelledby="films-heading" data-film-places='{"adam-zhan": "Exeter College Chapel \u00b7 Oxford", "alice-henry": "Bourton Hall \u00b7 Warwickshire", "hanlu-marion": "Peckham Bazaar \u00b7 London", "honghui-kexin": "Bisham Abbey \u00b7 near Marlow", "iceland": "V\u00edk \u00ed M\u00fdrdal \u00b7 Iceland", "jiayin-jun": "Westminster College \u00b7 Cambridge", "kethan-roshni": "Brighton Town Hall \u00b7 Brighton", "lucas-angelia": "One Devonshire Gardens by Hotel du Vin \u00b7 Glasgow", "rebecca-hal": "St Mary\u2019s Church \u00b7 Lewes", "rui-shi-jianya-lu": "The Secret Chapel, Colchester Castle \u00b7 Colchester", "siling-allen": "Islington Town Hall \u00b7 London"}'>
