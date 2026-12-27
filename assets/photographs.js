@@ -130,7 +130,7 @@ function mountPhotographs(doc) {
     ready(one('img',slides[0])).then(()=>later(neighbours,350));
   }
   let showPhoto;
-  if(viewer && slides.length){
+  if(viewer && (slides.length || one('[data-gallery-story]'))){
     let img=one('img',viewer), scroll, prior, focus, scale=1,x=0,y=0,gesture,guard=false;
     const [close,prev,next]=all('button',viewer);
     const reset=()=>{scale=1;x=y=0;img.style.transform=''};

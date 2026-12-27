@@ -1,6 +1,6 @@
-(()=>{
+function mountPublicWork(document,route){
  const base='https://gallery.treeringsstudio.com',endpoint=base+'/website-display';
- const path=location.pathname.replace(/\/index\.html$/,'').replace(/\/$/,'');
+ const path=route.replace(/\/index\.html$/,'').replace(/\/$/,'');
  const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e};
  const legacy={'film-jing-full.mp4':'9e1b57fb9b21bd8efeb63f22b7825d19','film-super8-full.mp4':'032f8129d7dbad98bc57ba3b70044683'};
  function placements(groups){
@@ -54,6 +54,18 @@
    const w=link.web,images=link.images,existing=Object.fromEntries(Object.entries(images).map(([id,k])=>[k,id]));
    const keys=legacyKeys[link.slug]||[];
    const members=new Set(keys);
+   const tile=document.getElementById('story-'+link.slug);
+   if(tile&&tile.matches('.story-cover')&&keys.length){
+    const picked=w.order.filter(id=>images[id]&&members.has(images[id]));
+    const cover=picked.includes(w.cover)?w.cover:picked[0];
+    if(!cover||!w.wall){tile.remove();continue}
+    tile.dataset.galleryMedia=cover;
+    const img=tile.querySelector('img');
+    if(link.revision||!existing[img.getAttribute('src').split('/').pop().slice(0,32)]){
+     img.removeAttribute('srcset');img.src=endpoint+'/'+cover+'.jpg';crop(img,w.rows[cover])
+    }
+    if(w.pin)tile.parentNode.prepend(tile);
+   }
    for(const node of document.querySelectorAll('[data-zoom]')){
     const hash=key(node),id=existing[hash];if(id)node.dataset.galleryMedia=id;
    }
@@ -128,51 +140,49 @@
    if(films.includes(slug))g.filmOrder=films.indexOf(slug)+1
   }
  }
- function photoStories(groups,top,bottom){
+ function photoStories(groups){
+  const wall=document.querySelector('.story-covers');
+  const body=document.querySelector('[data-gallery-story]');
+  if(!wall&&!body)return;
   for(const [slug,chapters] of Object.entries(stories)){
+   const card=document.getElementById('story-'+slug);
+   if(!card&&body?.dataset.galleryStory!==slug)continue;
    const parts=groups.filter(g=>(g.selection===slug||g.selection===slug+'-more')&&g.website.wall&&g.media.length);
-   if(!parts.length)continue;
-   const media=new Map(),order=new Map(),rows={};
+   const media=new Map(),rows={},queues=new Map(),owner=new Map();
    for(const g of parts){
-    const track=[];
+    const queue=[];queues.set(g,queue);
     for(const m of g.media)if(m.type==='photo'&&/^[a-f0-9]{32}$/.test(m.id)){
-     media.set(m.id.slice(0,9),m.id);track.push(m.id);rows[m.id]=g.website.rows[m.id]
+     media.set(m.id.slice(0,9),m.id);rows[m.id]=g.website.rows[m.id];owner.set(m.id,g);queue.push(m.id)
     }
-    track.forEach(id=>order.set(id,track))
    }
-   if(!media.size)continue;
-   const title=parts[0].title,cover=parts.find(g=>order.has(g.website.cover))?.website.cover||media.values().next().value;
-   const block=el('details','display-story'),summary=el('summary'),hero=el('img'),caption=el('span','story-title',title);
+   if(!media.size){
+    if(body)body.textContent='This story is currently unavailable.';
+    continue
+   }
+   const title=parts[0].title,cover=parts.find(g=>owner.has(g.website.cover))?.website.cover||media.values().next().value;
    const url=id=>endpoint+'/'+id+'.jpg';
-   hero.loading='lazy';hero.alt='';hero.src=url(cover);crop(hero,rows[cover]);
-   caption.append(el('span','ar','＋'));summary.append(hero,caption);block.append(summary);
-   const body=el('div','story-sequence');block.append(body);
-   block.addEventListener('toggle',()=>{
-    caption.lastChild.textContent=block.open?'−':'＋';
-    body.replaceChildren();
-    if(block.open){
-     let index=0;
-     // Use the published interleave until an editor changes a selection's own order.
-     const queues=new Map(parts.map(g=>[g,g.media.filter(m=>order.has(m.id)).map(m=>m.id)]));
-     const selected=new Map([...queues].flatMap(([g,ids])=>ids.map(id=>[id,g])));
-     for(const [label,keys] of chapters){
-      const row=el('div','sequence-grid');
-      for(const key of keys){
-       const source=media.get(key);if(!source)continue;
-       const id=queues.get(selected.get(source)).shift();if(!id)continue;
-       const b=el('button'),img=el('img');b.type='button';
-       img.loading='lazy';img.decoding='async';img.alt=title+' — '+label+' · '+(++index);
-       b.dataset.zoom=img.src=url(id);b.dataset.galleryMedia=id;b.append(img);row.append(b)
-      }
-      if(row.children.length)body.append(el('h3','',label),row)
-     }
+   if(card){
+    const img=card.querySelector('img');
+    img.src=url(cover);crop(img,rows[cover]);card.dataset.galleryMedia=cover;
+    card.querySelector('.story-name').textContent=title;card.hidden=false;
+    if(parts.some(g=>g.website.pin))wall.prepend(card);
+    continue
+   }
+   body.replaceChildren();let index=0;
+   for(const [label,keys] of chapters){
+    const row=el('div','sequence-grid');
+    for(const key of keys){
+     const source=media.get(key);if(!source)continue;
+     const id=queues.get(owner.get(source)).shift();if(!id)continue;
+     const b=el('button'),img=el('img');b.type='button';
+     img.loading='lazy';img.decoding='async';img.alt=title+' — '+label+' · '+(++index);
+     b.dataset.zoom=img.src=url(id);b.dataset.galleryMedia=id;b.append(img);row.append(b)
     }
-    document.dispatchEvent(new Event('display-photos'))
-   });
-   (parts.some(g=>g.website.pin)?top:bottom).append(block)
+    if(row.children.length)body.append(el('h3','',label),row)
+   }
+   document.dispatchEvent(new Event('display-photos'))
   }
  }
-
  function update(groups){
   if(!Array.isArray(groups)||!groups.every(g=>Array.isArray(g.media)))return;
   activateSelections(groups);
@@ -190,6 +200,7 @@
    item.remove()
   }
   linkedWork(groups);
+  photoStories(groups);
   if(['/films','/engagement/films','/super-8'].includes(path))for(const g of groups)if(g.website&&g.title)for(const m of g.media){
     const card=document.querySelector('a[href*="/website-film/'+m.id+'/"]')?.closest('.work-card');
     if(card){card.remove();shown.delete(m.id)}
@@ -207,7 +218,7 @@
   const start=document.querySelector('main h1');
   if(!start||(!films&&!photos))return;
   const top=el('div','display-additions'),bottom=el('div','display-additions');
-  if(path==='/photography')photoStories(groups,top,bottom);
+
   for(const g of groups){
    if(g.selection&&!g.filmOrder)continue;
    if(!g.title||g.website?.wall===false)continue;
@@ -258,7 +269,10 @@
      a.onfocus=a.onmouseenter=play;a.onblur=a.onmouseleave=stop;
      if(matchMedia('(hover:none)').matches&&window.IntersectionObserver)new IntersectionObserver(([e])=>e.intersectionRatio>.55?play():stop(),{threshold:.55}).observe(a)
     }else a.append(img);
-    a.append(el('h3','',g.title),el('span','','▷  Watch '+m.label));added.append(a)
+    const place=JSON.parse(strip?.closest('[data-film-places]')?.dataset.filmPlaces||'{}')[g.selection];
+    a.append(el('h3','',g.title));
+    if(place)a.append(el('span','work-place',place));
+    a.append(el('span','','▷  Watch '+m.label));added.append(a)
    }
   }
   for(const added of [top,bottom]){
@@ -268,6 +282,16 @@
    else (start.parentNode.querySelector('p.text')||start).after(added)
   }
  }
- fetch(endpoint,{cache:'no-store',credentials:'omit'}).then(r=>r.ok?r.json():null).then(update).catch(()=>{});
+ fetch(endpoint,{cache:'no-store',credentials:'omit'}).then(r=>r.ok?r.json():null).then(groups=>{
+   if(!groups)throw Error();
+   update(groups);
+   if(location.hash.startsWith('#story-')&&document===window.document)document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  }).catch(()=>{
+   const body=document.querySelector('[data-gallery-story]');
+   if(body&&!body.children.length)body.textContent='Photographs could not load. Please refresh the page.'
+  });
+}
+if(!location.pathname.startsWith('/admin')){
+ mountPublicWork(document,location.pathname);
  window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
-})();
+}

@@ -19,7 +19,7 @@
   const hdLink=a=>a&&a.origin==='https://gallery.treeringsstudio.com'&&/^\/website-film\/[a-f0-9]{32}\/$/.test(a.pathname);
   document.addEventListener('click',e=>{
     const a=e.target.closest('a[href]');
-    if(!hdLink(a)||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0)return;
+    if(!hdLink(a)||dialog.contains(a)||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0)return;
     e.preventDefault();e.stopPropagation();
     resume=motion&&!motion.hidden&&motion.textContent==='Pause previews';
     if(resume)motion.click();
