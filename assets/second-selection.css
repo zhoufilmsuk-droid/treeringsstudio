@@ -11,3 +11,7 @@
 .office-stories .portfolio{padding-bottom:clamp(2rem,5vw,4rem)}
 .office-stories .new-film{margin-top:0}
 .office-stories .story-title{text-wrap:balance;line-height:1.2}
+
+.office-watch{display:grid;position:relative;background:#10221a;color:#fff}
+.office-watch img{width:100%;aspect-ratio:16/9;object-fit:cover}
+.office-watch span{position:absolute;inset:auto 0 0;padding:3rem 5% 1.3rem;color:#fff;background:linear-gradient(transparent,#000a)}
