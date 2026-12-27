@@ -69,7 +69,12 @@ function mountPhotographs(doc) {
     neighbours();schedule();
   }
   if(deck)doc.addEventListener('display-slides',()=>{
+    const previous=slides[current];
     slides.splice(0,slides.length,...all('.slide',deck));
+    if(!slides.length){deck.hidden=true;pause();return}
+    if(!slides.includes(previous)){current=target=0;prepare(slides[0]);slides[0].classList.add('current');slides[0].setAttribute('aria-hidden','false')}
+    else current=target=slides.indexOf(previous);
+    for(const control of all('.edge,.hairline',deck))control.hidden=slides.length<2;
     const bar=one('.hairline i',deck);if(bar)bar.style.width=100/slides.length+'%';
   });
   function step(direction){pause();change(target+direction)}
