@@ -3,6 +3,17 @@ function mountPublicWork(document,route){
  const path=route.replace(/\/index\.html$/,'').replace(/\/$/,'');
  const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e};
  const legacy={'film-jing-full.mp4':'9e1b57fb9b21bd8efeb63f22b7825d19','film-super8-full.mp4':'032f8129d7dbad98bc57ba3b70044683'};
+ const filmURL=m=>base+'/website-film/'+m.id+'/';
+ function filmLinks(title,items){
+  const list=el('div','film-choices');
+  for(const m of items){
+   const link=el('a','','Watch '+m.label);
+   link.href=filmURL(m);
+   link.setAttribute('aria-label','Watch '+m.label+' — '+title);
+   list.append(link)
+  }
+  return list
+ }
  function placements(groups){
   const claimed=new Set(),deck=document.querySelector('.photo-deck:not([data-single-hero]) .track');
   for(const g of groups){
@@ -213,9 +224,16 @@ function mountPublicWork(document,route){
    if(node.classList.contains('term-link')){node.remove();continue}
    item.remove()
   }
+  // Remember the existing cover before linkedWork narrows a record to its new items.
+  const films=['/films','/engagement/films','/super-8'].includes(path);
+  const covers=new Map();
+  if(films)for(const g of groups){
+   const lead=g.media.find(m=>m.type==='film'&&shown.has(m.id));
+   if(lead)covers.set(g,lead)
+  }
   linkedWork(groups);
   photoStories(groups);
-  if(['/films','/engagement/films','/super-8'].includes(path))for(const g of groups)if(g.website&&g.title)for(const m of g.media){
+  if(films)for(const g of groups)if(g.website&&g.title)for(const m of g.media){
     const card=document.querySelector('a[href*="/website-film/'+m.id+'/"]')?.closest('.work-card');
     if(card){card.remove();shown.delete(m.id)}
   }
@@ -228,7 +246,6 @@ function mountPublicWork(document,route){
   const wall=document.querySelector('.photo-wall');
   const photos=['/photography','/film-photography','/engagement/photography'].includes(path);
   const category=path.includes('engagement')?'engagements':path==='/film-photography'?'film':'weddings';
-  const films=['/films','/engagement/films','/super-8'].includes(path);
   const start=document.querySelector('main h1');
   if(!start||(!films&&!photos))return;
   const top=el('div','display-additions'),bottom=el('div','display-additions');
@@ -268,34 +285,48 @@ function mountPublicWork(document,route){
      old.remove();section.firstChild.replaceWith(match[0])
     }
     added.append(section)
-   }else for(const m of items){
-    const a=el('a','display-film'),img=el('img');
-    a.href=base+'/website-film/'+m.id+'/';img.alt='';img.loading='lazy';img.src=a.href+'poster.jpg';
+   }else{
+    // The public record groups films from the same story. Never group by a person's name.
+    const lead=covers.get(g);
+    const existing=lead&&document.querySelector('a:is(.film-feature,.work-card)[href="'+filmURL(lead)+'"]');
+    if(existing){
+     const group=el('article',existing.className+' film-bundle');
+     Object.assign(group.dataset,existing.dataset);
+     existing.querySelector('.watch,.work-action')?.remove();
+     group.append(...existing.childNodes,filmLinks(g.title,[lead,...items]));
+     existing.replaceWith(group);
+     continue
+    }
+    const m=items[0],url=filmURL(m);
+    const card=el('article','display-film'),img=el('img');
+    img.alt='';img.loading='lazy';img.src=url+'poster.jpg';
     const r=g.website?.rows[m.id];if(r?.poster)img.src=endpoint+'/'+r.poster+'.jpg';
     crop(img,r);
     if(r&&r.preview!=='still'){
      const v=el('video');v.preload='none';v.muted=v.loop=v.playsInline=true;crop(v,r);
-     const frame=el('div','web-film');frame.append(img,v);a.append(frame);
+     const frame=el('div','web-film');frame.append(img,v);card.append(frame);
      const stop=()=>{v.pause();v.hidden=true};stop();
      const play=()=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches||navigator.connection?.saveData)return;
-      if(!v.src)v.src=a.href+(r.preview==='portrait'?'portrait.mp4':'preview.mp4');
+      if(!v.src)v.src=url+(r.preview==='portrait'?'portrait.mp4':'preview.mp4');
       v.play().then(()=>{if(!v.paused)v.hidden=false}).catch(stop)};
-     a.onfocus=a.onmouseenter=play;a.onblur=a.onmouseleave=stop;
+     card.onmouseenter=play;card.onmouseleave=stop;
+     card.addEventListener('focusin',play);
+     card.addEventListener('focusout',e=>{if(!card.contains(e.relatedTarget))stop()});
      if(matchMedia('(hover:none)').matches&&window.IntersectionObserver){
       const player=document.querySelector('.film-screen');
       let visible=false;
       new IntersectionObserver(([e])=>{
        visible=e.intersectionRatio>=.55;
        if(visible&&!player?.open)play();else stop()
-      },{threshold:.55}).observe(a);
+      },{threshold:.55}).observe(frame);
       // Closing the player does not change the intersection of adjacent landscape cards.
       player?.addEventListener('close',()=>{if(visible)play()})
      }
-    }else a.append(img);
+    }else card.append(img);
     const place=JSON.parse(strip?.closest('[data-film-places]')?.dataset.filmPlaces||'{}')[g.selection];
-    a.append(el('h3','',g.title));
-    if(place)a.append(el('span','work-place',place));
-    a.append(el('span','','▷  Watch '+m.label));added.append(a)
+    card.append(el('h3','',g.title));
+    if(place)card.append(el('span','work-place',place));
+    card.append(filmLinks(g.title,items));added.append(card)
    }
   }
   for(const added of [top,bottom]){
