@@ -259,6 +259,84 @@ function selectedCoverage() {
 function formatPounds(pence) {
   return (pence/100).toLocaleString('en-GB',{style:'currency',currency:'GBP',minimumFractionDigits:pence%100?2:0});
 }
+// Share only named public packages. A new URL keeps form values and tracking out.
+function shareActions(host) {
+  const box = document.createElement('div');
+  box.className = 'package-share';
+  box.setAttribute('role','group');
+  const copyLabel = zh?'复制链接':'Copy link';
+  const sendLabel = zh?'通过 WhatsApp 分享':'Share via WhatsApp';
+  box.innerHTML = `
+    <button class="copy-package" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 14.5l5-5m-3.2-3.3 2-2a4.6 4.6 0 0 1 6.5 6.5l-3 3a4.6 4.6 0 0 1-5.5.8M12.7 9.5a4.6 4.6 0 0 0-5.5.8l-3 3a4.6 4.6 0 0 0 6.5 6.5l2-2"/></svg>
+      <span aria-live="polite">${copyLabel}</span>
+    </button>
+    <a class="send-package" target="_blank" rel="noopener noreferrer" aria-label="${sendLabel}">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.8 20.1 2.4 21.4l1.3-4.5a9.5 9.5 0 1 1 3.1 3.2Z"/><path fill="currentColor" stroke="none" d="M9.4 7.1c-.2-.5-.5-.5-1-.5-.4 0-.7.1-1 .5-.6.6-1.1 1.5-.9 2.6.4 2.8 4.2 7.1 7.8 7.5 1.4.2 2.5-.5 2.9-1.4.2-.5.3-1.2.1-1.3l-2.6-1.3c-.4-.2-.6-.1-.8.2l-.9 1c-.2.2-.4.2-.7.1-1.3-.6-2.6-1.8-3.3-3.1-.2-.3-.1-.5.1-.7l.8-1c.2-.3.2-.5.1-.8Z"/></svg>
+      WhatsApp
+    </a>`;
+  const button=one('button',box),label=one('span',button),send=one('a',box);
+  let link,timeout;
+  function reset() {
+    clearTimeout(timeout);
+    label.textContent=copyLabel;
+    button.classList.remove('copied');
+    one('.manual-copy',box)?.remove();
+  }
+  button.addEventListener('click',async ()=>{
+    const current=link;
+    try {
+      await navigator.clipboard.writeText(current);
+      if(current!==link)return;
+      reset();
+      label.textContent=zh?'已复制':'Copied';
+      button.classList.add('copied');
+      timeout=setTimeout(reset,2400);
+    } catch {
+      if(current!==link)return;
+      reset();
+      const manual=document.createElement('label');
+      manual.className='manual-copy';
+      manual.textContent=zh?'请选择下方链接并复制':'Select and copy the link below';
+      const input=document.createElement('input');
+      input.readOnly=true;
+      input.value=current;
+      input.onclick=()=>input.select();
+      manual.append(input);box.append(manual);
+      input.focus();input.select();
+    }
+  });
+  host.append(box);
+  return options=>{
+    reset();
+    box.hidden=!options.length;
+    link='';
+    if(box.hidden){send.removeAttribute('href');return}
+    const url=new URL('https://treeringsstudio.com/pricing/');
+    const lines=['Tree Rings Studio'];
+    const tags=[];
+    for(const option of options) {
+      const kind=option.closest('select').dataset.coverage;
+      const service=kind==='films'?(zh?'摄像':'Videography'):(zh?'摄影':'Photography');
+      url.searchParams.set(kind+'Package',option.value);
+      lines.push(service+' · '+option.textContent.trim());
+      tags.push(service+' '+option.value);
+    }
+    const both=options.length===2;
+    url.hash=both?'together':'package-'+options[0].index;
+    link=url.href;
+    if(both) {
+      const total=one('output',picker).value;
+      const saved=one('[data-saving]',picker).textContent;
+      lines.push((zh?'预估合计 ':'Estimated total ')+total+
+        (one('.coverage-breakdown',picker).hidden?'':' · '+(zh?'节省 ':'Save ')+saved+' ('+picker.dataset.discount+'%)'));
+    }
+    lines.push(zh?'差旅及住宿另计。':'Excludes travel and accommodation.',link);
+    box.setAttribute('aria-label',(zh?'分享':'Share ')+tags.join(' + '));
+    send.href='https://wa.me/?text='+encodeURIComponent(lines.join('\n'));
+  };
+}
+const updateShare=picker&&shareActions(picker);
 function updateQuote() {
   const options = selectedCoverage();
   const breakdown = one('.coverage-breakdown',picker);
@@ -276,6 +354,7 @@ function updateQuote() {
     } else estimate = zh?'单独报价':'On request';
   }
   one('output',picker).value = estimate;
+  updateShare(picker.hidden?[]:options);
   if (quoteLink) {
     const url = new URL(quoteLink.href);
     setCoverageParams(url);
@@ -310,6 +389,27 @@ if (picker) {
   }
   if (quoteLink) {
     picker.hidden = false;
+
+    // Single services share their own expanded package, independently of the calculator.
+    for (const enquire of all('.rates .rate-pick')) {
+      const article=enquire.closest('article');
+      const field=coverage.find(s=>s.dataset.coverage===article.dataset.service);
+      const name=new URL(enquire.href).searchParams.get('package');
+      const option=field && [...field.options].find(o=>o.value===name);
+      if (!option) continue;
+      const actions=document.createElement('div');
+      actions.className='rate-actions';
+      enquire.before(actions);actions.append(enquire);
+      shareActions(actions)([option]);
+      if (location.hash==='#'+article.closest('.rates').id && selectedCoverage().length===1 && option.selected) {
+        article.closest('details').open=true;
+        article.classList.add('shared-service');
+        const selected=document.createElement('small');
+        selected.className='selected-package';
+        selected.textContent='Selected · '+option.dataset.price;
+        one('h3',article).append(selected);
+      }
+    }
     updateQuote();
     window.addEventListener('pageshow',updateQuote);
   }

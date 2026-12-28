@@ -736,3 +736,40 @@ body:has(dialog[open]){overflow:hidden}
 @media(max-width:480px){.rate-guide .term-kind{font-size:.7rem}}
 
 .email-enquiry{display:grid;justify-items:start;gap:1.2rem;align-content:center;max-width:48ch}.email-enquiry .direct-email{user-select:all;overflow-wrap:anywhere}.email-actions{display:flex;gap:1.1rem;flex-wrap:wrap}
+
+/* Secondary actions for the selected wedding packages */
+.package-share,.rate-actions{display:flex;align-items:center;flex-wrap:wrap}
+.package-share{color:var(--accent);gap:.35rem .7rem;font:500 .86rem/1.35 Manrope,Arial,sans-serif}
+.package-share :is(button,a){display:inline-flex;justify-content:center;align-items:center;gap:.46rem;min-height:44px;color:inherit;white-space:nowrap;transition:background-color .18s,color .18s}
+.package-share svg{width:1.17rem;height:1.17rem;flex:none;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.65}
+.package-share :is(button,a):hover,.package-share .copied{color:var(--copper)}
+.coverage-picker>.package-share{border-top:1px solid var(--line);padding-top:.95rem}
+.coverage-picker>.package-share:before{content:"Share this selection";margin-right:auto;font-size:.89rem}
+:lang(zh) .coverage-picker>.package-share:before{content:"分享套餐"}
+.coverage-picker>.package-share :is(button,a){min-width:8.15rem;border-radius:2rem;border:1px solid #21463657;padding:.45rem 1rem}
+.coverage-picker>.package-share :is(button,a):hover,.coverage-picker>.package-share .copied{background:#2146360b;border-color:currentColor}
+.rate-actions{gap:0 1rem;margin-top:.5rem;justify-content:space-between}
+.rate-actions .rate-pick{margin:0}
+.rate-actions .package-share{gap:0 .95rem;font-size:.8rem}
+.rate-actions .package-share svg{width:1.02rem;height:1.02rem}
+.rate-actions .package-share button{min-width:4.55rem}
+.rate-actions .package-share :is(a,button){gap:.34rem}
+.rate-actions .package-share :is(a,button):hover{text-decoration:underline;text-underline-offset:.25em}
+.shared-service h3{display:flex;align-items:baseline;flex-wrap:wrap;gap:.2rem .7rem}
+.selected-package{font-size:.76rem;color:var(--copper);font-weight:500;white-space:nowrap}
+@media(max-width:720px){
+  .rates article+.shared-service{grid-row:2;border:0;padding:0}
+  .rates article:has(+.shared-service){border-top:1px solid var(--line);padding-top:1rem}
+}
+.package-share .manual-copy{display:grid;width:100%;min-width:0;color:var(--soft);gap:.38rem;font-size:.8rem}
+.package-share .manual-copy input{box-sizing:border-box;font-size:1rem;width:100%;min-height:44px;margin:0;padding:.45rem .6rem;background:transparent;border:1px solid var(--line)}
+@media(max-width:620px),(min-width:900px) and (max-width:1150px){
+  .coverage-picker>.package-share{gap:.65rem}
+  .coverage-picker>.package-share:before{display:none}
+  .coverage-picker>.package-share :is(button,a){flex:1;min-width:0;font-size:.82rem;padding:.4rem .55rem}
+}
+@media(max-width:380px){
+  .rate-actions,.rate-actions .package-share{column-gap:.65rem}
+  .rate-actions .package-share{font-size:.76rem}
+}
+@media print{.package-share,.selected-package{display:none!important}}
