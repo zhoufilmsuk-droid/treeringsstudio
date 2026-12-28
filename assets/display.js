@@ -306,22 +306,34 @@ function mountPublicWork(document,route){
      const v=el('video');v.preload='none';v.muted=v.loop=v.playsInline=true;crop(v,r);
      const frame=el('div','web-film');frame.append(img,v);card.append(frame);
      const stop=()=>{v.pause();v.hidden=true};stop();
-     const play=()=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches||navigator.connection?.saveData)return;
+     const motion=strip?.closest('.work-row')?.querySelector('.preview-motion');
+     const player=document.querySelector('.film-screen');
+     const reduced=document.defaultView.matchMedia('(prefers-reduced-motion:reduce)');
+     const scrollPreview=window.IntersectionObserver&&document.defaultView.matchMedia('(hover:none)').matches;
+     let visible=!window.IntersectionObserver,active=false;
+     // The strip button also controls cards added after the initial page load.
+     const sync=()=>{
+      if(!visible||(!scrollPreview&&!active)||document.hidden||player?.open||
+         motion?.textContent==='Play previews'||reduced.matches||navigator.connection?.saveData)return stop();
+      if(!v.paused)return;
       if(!v.src)v.src=url+(r.preview==='portrait'?'portrait.mp4':'preview.mp4');
-      v.play().then(()=>{if(!v.paused)v.hidden=false}).catch(stop)};
-     card.onmouseenter=play;card.onmouseleave=stop;
-     card.addEventListener('focusin',play);
-     card.addEventListener('focusout',e=>{if(!card.contains(e.relatedTarget))stop()});
-     if(matchMedia('(hover:none)').matches&&window.IntersectionObserver){
-      const player=document.querySelector('.film-screen');
-      let visible=false;
+      v.play().then(()=>{if(!v.paused)v.hidden=false}).catch(()=>{if(v.paused)stop()})
+     };
+     const enter=()=>{active=true;sync()},leave=()=>{active=false;sync()};
+     card.onmouseenter=enter;card.onmouseleave=leave;
+     card.addEventListener('focusin',enter);
+     card.addEventListener('focusout',e=>{if(!card.contains(e.relatedTarget))leave()});
+     if(window.IntersectionObserver){
+      const threshold=scrollPreview ? .55 : 0;
       new IntersectionObserver(([e])=>{
-       visible=e.intersectionRatio>=.55;
-       if(visible&&!player?.open)play();else stop()
-      },{threshold:.55}).observe(frame);
-      // Closing the player does not change the intersection of adjacent landscape cards.
-      player?.addEventListener('close',()=>{if(visible)play()})
+       visible=e.isIntersecting&&e.intersectionRatio>=threshold;
+       sync()
+      },{threshold}).observe(frame)
      }
+     motion?.addEventListener('click',sync);
+     player?.addEventListener('close',sync);
+     document.addEventListener('visibilitychange',sync);
+     reduced.addEventListener('change',sync);
     }else card.append(img);
     const place=JSON.parse(strip?.closest('[data-film-places]')?.dataset.filmPlaces||'{}')[g.selection];
     card.append(el('h3','',g.title));
