@@ -278,10 +278,19 @@ function mountPublicWork(document,route){
      const frame=el('div','web-film');frame.append(img,v);a.append(frame);
      const stop=()=>{v.pause();v.hidden=true};stop();
      const play=()=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches||navigator.connection?.saveData)return;
-      if(!v.src)v.src=a.href+(r.preview==='portrait'||matchMedia('(max-width:720px)').matches?'portrait.mp4':'preview.mp4');
+      if(!v.src)v.src=a.href+(r.preview==='portrait'?'portrait.mp4':'preview.mp4');
       v.play().then(()=>{if(!v.paused)v.hidden=false}).catch(stop)};
      a.onfocus=a.onmouseenter=play;a.onblur=a.onmouseleave=stop;
-     if(matchMedia('(hover:none)').matches&&window.IntersectionObserver)new IntersectionObserver(([e])=>e.intersectionRatio>.55?play():stop(),{threshold:.55}).observe(a)
+     if(matchMedia('(hover:none)').matches&&window.IntersectionObserver){
+      const player=document.querySelector('.film-screen');
+      let visible=false;
+      new IntersectionObserver(([e])=>{
+       visible=e.intersectionRatio>=.55;
+       if(visible&&!player?.open)play();else stop()
+      },{threshold:.55}).observe(a);
+      // Closing the player does not change the intersection of adjacent landscape cards.
+      player?.addEventListener('close',()=>{if(visible)play()})
+     }
     }else a.append(img);
     const place=JSON.parse(strip?.closest('[data-film-places]')?.dataset.filmPlaces||'{}')[g.selection];
     a.append(el('h3','',g.title));

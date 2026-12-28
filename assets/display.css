@@ -9,7 +9,19 @@
 .display-film span{font-size:.85rem}
 @media(max-width:720px){.display-images{display:flex;flex-direction:column}.display-additions{margin:1.4rem auto 2rem}}
 .web-crop{object-position:var(--web-desktop)!important}.display-images .web-cover{grid-column:1/-1}.web-cover img,.display-film img.web-crop{aspect-ratio:16/9;object-fit:cover}.web-film{position:relative}.web-film video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.web-film video[hidden]{display:none}
-@media(max-width:720px){.web-crop{object-position:var(--web-mobile)!important}.web-cover img,.display-film img.web-crop{aspect-ratio:3/4}.display-images button{width:100%}}
+@media(max-width:720px){.web-crop{object-position:var(--web-mobile)!important}.web-cover img{aspect-ratio:3/4}.display-images button{width:100%}}
+/* Frame only these two default stills. Keep the original matte when the preview starts. */
+@media(max-width:720px){
+ .web-film{overflow:hidden;background:#000}
+ /* Jiayin & Jun: leave the window above the couple, trim the empty end of the sofa. */
+ .web-film img[src$="/00f0ca684729f69bf1aec41a97572c23/poster.jpg"]{
+  transform:scale(1.12);transform-origin:100% 34%;clip-path:inset(13.6% 0 17%)
+ }
+ /* Lucas & Angelia: keep the flowers and clear the guest at the right edge. */
+ .web-film img[src$="/4b99d51853ac46cfb648319b21246a00/poster.jpg"]{
+  transform:scale(1.16);transform-origin:19% 40%;clip-path:inset(15.95% 0 18.6%)
+ }
+}
 .story-covers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:clamp(2.1rem,5vw,5rem) clamp(1.2rem,2.6vw,3rem);padding-bottom:var(--gap)}
 .story-cover{display:block;min-width:0;scroll-margin-top:6rem;color:var(--accent)}
 .story-cover[hidden]{display:none}
