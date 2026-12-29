@@ -331,7 +331,10 @@ function shareActions(host) {
       lines.push((zh?'预估合计 ':'Estimated total ')+total+
         (one('.coverage-breakdown',picker).hidden?'':' · '+(zh?'节省 ':'Save ')+saved+' ('+picker.dataset.discount+'%)'));
     }
-    lines.push(zh?'差旅及住宿另计。':'Excludes travel and accommodation.',link);
+    const travel=zh
+      ? '所有套餐均含伦敦市中心及布莱顿的交通费。英国其他地区交通费最高 £200，如需住宿则另计。欧洲其他国家的交通、住宿及相关费用单独报价。'
+      : 'All packages include travel in central London and Brighton. Elsewhere in the UK, travel is capped at £200. Accommodation is extra if needed. For the rest of Europe, we quote separately for travel, accommodation and related costs.';
+    lines.push(travel,link);
     box.setAttribute('aria-label',(zh?'分享':'Share ')+tags.join(' + '));
     send.href='https://wa.me/?text='+encodeURIComponent(lines.join('\n'));
   };

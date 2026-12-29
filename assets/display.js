@@ -140,7 +140,8 @@ function mountPublicWork(document,route){
   if(slides&&deck)document.dispatchEvent(new Event('display-slides'))
  }
  // These two public selections span separate Gallery records. Keep client albums independent.
- const stories={"iceland":[["The Cabin",["5e220c49b","4b01bb2c5","71142dae3","de6968490","de39b1f5b","c94dcea2b","3353cc472","c6cad0279","7f52b4ccc"]],["Black Sand Beach",["d0b36feaa","80ff701f8","dfaa84d8d","4fb1aeee6","c09853637","68a42c996","ee41c0160","5daa24ded","d9cae378e","71c86e6b2","48afe7b65","9bb890378","2a2c1bee9","cb00b02ed","71c808791","0c8fd547c","373785174","2350c49a7","065774037","b0abe3dce","8d53dc317","ae5947450","e3c44b66e"]],["Ceremony",["04ee4f118","49da8f958","072e59061","40132d54c","6373792c6","9ca697db7","5856133dc","3fe6c5c8c","25cb2019a","4db476cde","995074310","00a3a9f6b","04ebd6ba7","3dad1ea51","b7c32e529","e89e808fb","1b437bba7","d3023c24e","751f165aa","f27cf9660","918c69965"]],["Waterfall",["0d4a32ebd","f1e9a606c","0befb38f8","f352c9835","3add62c48","80fe5d79b","b1ed40384","500964636","6e69be92d","dae024c5e","f1dbca4e9","e221ccfa7","0d1997323","029271029","8f10637c5","d46464fa8","3b329ae32","3c205a43b","d90360faf","7a359aad1","c96686bc6","1a051475b","ecf731b97","99b889914","7c762a455","01b9d428f","f96698aba","6c7543242","96ba07b5b","cdbd83277","fbe1c3b6f","793811980","12f5e6216","a91ea5f09","9460de33d","9394dd4ac","16813537e","75a47fcce","bccc2d463"]],["The Village",["b4607544d","2b7865397","86032abe2","5ea6558f2","743e8572a","091a2bc63","2df3b1fc7","4c684a24d","f12130af0","785940da1","941358bc0","9799f9c8d","208baa896","5e476aeeb","f81bf5b54","3fedbe0b4","1275df972","75cbb3ab3","e1141af75"]],["Mountains",["b9b7806c9","e624064b9","5dbcfbb67","edb433e9f","b0e00febb","01ae4a232","2b6defbee","1b2775a47","bcac24279","452000bc6"]],["Zine",["e14449740","425628e3d","0c6fe9984","3be47ede4","cd39bb123","29d843750","eca8e3a1a","45a2dcea8","2d89489c9","843fef8e1","a64ba1932","1ec5bf664","7291054a9","4fc8faca9","14259a978","7f6d5f6f5","72ba7d765","daa81b02f"]]],"hanlu-marion":[["Reception",["25755b683","838535f62","86fb83596","8d7292424","8fb0ffe7d","cb62eee57","f2b831000","761b07d1d","9c65e3f55","9c7253a1a","5519ac357","243640ec2","c10bd7d3e","412962d0b","9ec643c0a","eaae6341b","1af47e3b8","e51cee30a","112fc6d5a","06a98ca5e","97ccc4b4f","ef58db950","f30d23600","6210930f6","eb3c32b13","082850e9a","379a6fcf3","4a95b1e52","0926c3a66","55615f549","3a6fdb45e","14b32a4d2","6a573bd13","22a2e85b2","5e538d082","6623cdd64","d04feceb6","76e3f2deb","d187ff943","83becc7cf","990a0db81","15d11f78a","c1517af87","47f379d4c","a2eab160d","e15614bf6","1f3792c0d","827f127aa","41b75cf0c","3925973ee","808c2ed21","f32779693","4df9c43da","7069dfcfb"]],["Portraits",["ff6faefb2","76aba56dd","23590580f","1db91c2e4","a6f8be46c","d33abb168","99a5549cd","f50eb3764","7e33e953f","06d6878af","6689fd245","5968b83e0","4e47e5439","b9d656b75","7af77cb70","3e0758cb5","c2840061d","20ca1d44a","8e175079a","0daf73056","a30a328ea","63d240f4a","2cf5eac04","cca024084","11caca442","5c83b837a","13abe7f01","b69cf3f4e","90a73312b","888521be5","994de8132"]],["Zine",["1f27bc806","b5d28ed6d","a9c0ca85d","71d8a46da","4a8b9af03","06671afbb","c64f09d31","cf9a0cf1c","651788581","8ef96e42d"]]]};
+ // Public ID prefix, width and height reserve space before each lazy image loads.
+ const stories={"iceland":[["The Cabin",[["5e220c49b",2048,1536],["4b01bb2c5",1536,2048],["71142dae3",2048,1536],["de6968490",1536,2048],["de39b1f5b",2048,1536],["c94dcea2b",2048,1536],["3353cc472",1536,2048],["c6cad0279",2048,1536],["7f52b4ccc",2048,1536]]],["Black Sand Beach",[["d0b36feaa",2048,1536],["80ff701f8",2048,1536],["dfaa84d8d",1536,2048],["4fb1aeee6",2048,1536],["c09853637",1536,2048],["68a42c996",2048,1536],["ee41c0160",1535,2048],["5daa24ded",1536,2048],["d9cae378e",2048,1257],["71c86e6b2",2048,1536],["48afe7b65",1536,2048],["9bb890378",1536,2048],["2a2c1bee9",1536,2048],["cb00b02ed",1536,2048],["71c808791",2048,1536],["0c8fd547c",1536,2048],["373785174",2048,1536],["2350c49a7",2048,1536],["065774037",1536,2048],["b0abe3dce",2048,1536],["8d53dc317",1536,2048],["ae5947450",1536,2048],["e3c44b66e",2048,1536]]],["Ceremony",[["04ee4f118",2048,1536],["49da8f958",1536,2048],["072e59061",2048,1536],["40132d54c",2048,1536],["6373792c6",1536,2048],["9ca697db7",1536,2048],["5856133dc",2048,1536],["3fe6c5c8c",2048,1536],["25cb2019a",2048,1536],["4db476cde",2048,1536],["995074310",2048,1536],["00a3a9f6b",1536,2048],["04ebd6ba7",1536,2048],["3dad1ea51",1536,2048],["b7c32e529",2048,1536],["e89e808fb",2048,1536],["1b437bba7",2048,1536],["d3023c24e",2048,1536],["751f165aa",1536,2048],["f27cf9660",1536,2048],["918c69965",1536,2048]]],["Waterfall",[["0d4a32ebd",1536,2048],["f1e9a606c",1536,2048],["0befb38f8",2048,1536],["f352c9835",2048,1536],["3add62c48",1536,2048],["80fe5d79b",1536,2048],["b1ed40384",1536,2048],["500964636",1536,2048],["6e69be92d",1536,2048],["dae024c5e",1536,2048],["f1dbca4e9",2048,1536],["e221ccfa7",2048,1536],["0d1997323",1536,2048],["029271029",1536,2048],["8f10637c5",1536,2048],["d46464fa8",1536,2048],["3b329ae32",1536,2048],["3c205a43b",1536,2048],["d90360faf",2048,1536],["7a359aad1",1536,2048],["c96686bc6",1536,2048],["1a051475b",1536,2048],["ecf731b97",2048,1536],["99b889914",1536,2048],["7c762a455",1536,2048],["01b9d428f",2048,1536],["f96698aba",1536,2048],["6c7543242",1536,2048],["96ba07b5b",2048,1536],["cdbd83277",1536,2048],["fbe1c3b6f",1536,2048],["793811980",1536,2048],["12f5e6216",2048,1536],["a91ea5f09",2048,1536],["9460de33d",1536,2048],["9394dd4ac",1536,2048],["16813537e",1536,2048],["75a47fcce",1536,2048],["bccc2d463",1536,2048]]],["The Village",[["b4607544d",2048,1536],["2b7865397",2048,1536],["86032abe2",2048,1536],["5ea6558f2",2048,1536],["743e8572a",2048,1536],["091a2bc63",2048,1536],["2df3b1fc7",2048,1536],["4c684a24d",2048,1536],["f12130af0",2048,1536],["785940da1",2048,1536],["941358bc0",2048,1536],["9799f9c8d",2048,1536],["208baa896",2048,1536],["5e476aeeb",2048,1536],["f81bf5b54",2048,1536],["3fedbe0b4",2048,1536],["1275df972",2048,1536],["75cbb3ab3",2048,1536],["e1141af75",2048,1536]]],["Mountains",[["b9b7806c9",2048,1536],["e624064b9",1536,2048],["5dbcfbb67",2048,1536],["edb433e9f",2048,1536],["b0e00febb",1536,2048],["01ae4a232",1536,2048],["2b6defbee",2048,1536],["1b2775a47",2048,1536],["bcac24279",1536,2048],["452000bc6",1536,2048]]],["Zine",[["e14449740",1080,1920],["425628e3d",1080,1920],["0c6fe9984",1080,1920],["3be47ede4",1080,1920],["cd39bb123",1080,1920],["29d843750",1080,1920],["eca8e3a1a",1080,1920],["45a2dcea8",1080,1920],["2d89489c9",1080,1920],["843fef8e1",1080,1920],["a64ba1932",1080,1920],["1ec5bf664",1080,1920],["7291054a9",1080,1920],["4fc8faca9",1080,1920],["14259a978",1080,1920],["7f6d5f6f5",1080,1920],["72ba7d765",1080,1920],["daa81b02f",1080,1920]]]],"hanlu-marion":[["Reception",[["25755b683",2048,1365],["838535f62",2048,1365],["86fb83596",2048,1365],["8d7292424",2048,1365],["8fb0ffe7d",2048,1365],["cb62eee57",1365,2048],["f2b831000",2048,1365],["761b07d1d",2048,1365],["9c65e3f55",1365,2048],["9c7253a1a",1365,2048],["5519ac357",1365,2048],["243640ec2",2048,1365],["c10bd7d3e",2048,1365],["412962d0b",2048,1365],["9ec643c0a",2048,1365],["eaae6341b",2048,1365],["1af47e3b8",2048,1365],["e51cee30a",2048,1365],["112fc6d5a",2048,1365],["06a98ca5e",2048,1365],["97ccc4b4f",2048,1365],["ef58db950",2048,1365],["f30d23600",2048,1365],["6210930f6",2048,1365],["eb3c32b13",2048,1365],["082850e9a",2048,1365],["379a6fcf3",2048,1365],["4a95b1e52",2048,1365],["0926c3a66",2048,1365],["55615f549",2048,1365],["3a6fdb45e",2048,1365],["14b32a4d2",1365,2048],["6a573bd13",2048,1365],["22a2e85b2",2048,1365],["5e538d082",2048,1365],["6623cdd64",2048,1365],["d04feceb6",2048,1365],["76e3f2deb",1365,2048],["d187ff943",2048,1365],["83becc7cf",1365,2048],["990a0db81",2048,1365],["15d11f78a",2048,1365],["c1517af87",2048,1365],["47f379d4c",2048,1365],["a2eab160d",2048,1365],["e15614bf6",2048,1365],["1f3792c0d",2048,1365],["827f127aa",2048,1365],["41b75cf0c",2048,1365],["3925973ee",2048,1365],["808c2ed21",2048,1365],["f32779693",2048,1365],["4df9c43da",2048,1365],["7069dfcfb",2048,1365]]],["Portraits",[["ff6faefb2",2048,1365],["76aba56dd",2048,1365],["23590580f",2048,1365],["1db91c2e4",2048,1365],["a6f8be46c",2048,1365],["d33abb168",2048,1365],["99a5549cd",2048,1365],["f50eb3764",1365,2048],["7e33e953f",1365,2048],["06d6878af",2048,1365],["6689fd245",2048,1365],["5968b83e0",1365,2048],["4e47e5439",2048,1365],["b9d656b75",2048,1365],["7af77cb70",2048,1365],["3e0758cb5",1365,2048],["c2840061d",2048,1365],["20ca1d44a",2048,1365],["8e175079a",2048,1365],["0daf73056",2048,1365],["a30a328ea",2048,1365],["63d240f4a",1365,2048],["2cf5eac04",1365,2048],["cca024084",1365,2048],["11caca442",1365,2048],["5c83b837a",1365,2048],["13abe7f01",1365,2048],["b69cf3f4e",2048,1365],["90a73312b",2048,1365],["888521be5",1365,2048],["994de8132",2048,1365]]],["Zine",[["1f27bc806",1080,1920],["b5d28ed6d",1080,1920],["a9c0ca85d",1080,1920],["71d8a46da",1080,1920],["4a8b9af03",1080,1920],["06671afbb",1080,1920],["c64f09d31",1080,1920],["cf9a0cf1c",1080,1920],["651788581",1080,1920],["8ef96e42d",1080,1920]]]]};
  function activateSelections(groups){
   const films=['jiayin-jun','rebecca-hal','lucas-angelia'];
   for(const g of groups){
@@ -150,6 +151,43 @@ function mountPublicWork(document,route){
    g.title=link.name;g.website=link.web;g.selection=slug;delete g.linked;
    if(films.includes(slug))g.filmOrder=films.indexOf(slug)+1
   }
+ }
+ // Keep each chapter in reading order. Choose row breaks together so the last
+ // photo doesn't end up on a row of its own. Flex shares the usable width by ratio.
+ function fitChapter(grid){
+  const buttons=[...grid.children];
+  const ratios=buttons.map(b=>{
+   const img=b.firstElementChild;
+   const ratio=img.naturalWidth ? img.naturalWidth/img.naturalHeight : Number(img.getAttribute('width'))/Number(img.getAttribute('height'));
+   b.style.flexGrow=ratio*2;
+   return ratio
+  });
+  const count=buttons.length;
+  function sizeRows(property,target,limit){
+   const cost=Array(count+1).fill(Infinity),end=[];
+   cost[count]=0;
+   for(let i=count-1;i>=0;i--){
+    let sum=0;
+    for(let j=i;j<Math.min(count,i+limit);j++){
+     sum+=ratios[j];
+     const lone=i===j&&(limit>2||sum<1);
+     const score=(sum-target)**2+cost[j+1]+(lone?10:0);
+     if(score<cost[i]){cost[i]=score;end[i]=j+1}
+    }
+   }
+   for(let i=0;i<count;){
+    const next=end[i]||i+1;
+    const total=ratios.slice(i,next).reduce((a,b)=>a+b);
+    for(let j=i;j<next;j++){
+     const share=ratios[j]/total;
+     buttons[j].style.setProperty(property,'calc((100% - '+(next-i)+' * var(--gutter)) * '+share+')')
+    }
+    i=next
+   }
+  }
+  sizeRows('--small',2.2,2);
+  sizeRows('--medium',3.15,4);
+  sizeRows('--wide',4.15,5)
  }
  function photoStories(groups){
   const wall=document.querySelector('.story-covers');
@@ -179,17 +217,21 @@ function mountPublicWork(document,route){
     if(parts.some(g=>g.website.pin))wall.prepend(card);
     continue
    }
+   const dimensions=new Map(chapters.flatMap(([,list])=>list.map(([key,w,h])=>[key,[w,h]])));
    body.replaceChildren();let index=0;
    for(const [label,keys] of chapters){
     const row=el('div','sequence-grid');
-    for(const key of keys){
+    for(const [key] of keys){
      const source=media.get(key);if(!source)continue;
      const id=queues.get(owner.get(source)).shift();if(!id)continue;
      const b=el('button'),img=el('img');b.type='button';
+     const [width,height]=dimensions.get(id.slice(0,9))||dimensions.get(key);
+     img.width=width;img.height=height;
+     img.onload=()=>{if(img.naturalWidth*height!==img.naturalHeight*width)fitChapter(row)};
      img.loading='lazy';img.decoding='async';img.alt=title+' — '+label+' · '+(++index);
      b.dataset.zoom=img.src=url(id);b.dataset.galleryMedia=id;b.append(img);row.append(b)
     }
-    if(row.children.length)body.append(el('h3','',label),row)
+    if(row.children.length){fitChapter(row);body.append(el('h3','',label),row)}
    }
    document.dispatchEvent(new Event('display-photos'))
   }
