@@ -56,6 +56,34 @@ function mountPublicWork(document,route){
   img.classList.add('web-crop');for(const key of ['desktop','mobile'])img.style.setProperty('--web-'+key,r[key].join('% ')+'%')
  }
  const legacyKeys={"marina-joe": ["5595fd7f184fe67acb109baee06dc679", "1a8bcabe2853abedfffb12d324538d69", "c4f6e691b574f51b29cb774a00ed4c78", "5e02477b46f5b503e64d23f8cc8f878a", "1b01e065130db1dd7b2d72a9d37b984a", "74a4f5d4d7ee9dc740ef3c466251a189", "d1be1ec827567912c9ae96ad30006715", "e28119fb8ba7370ad51332588da7eef5", "9b8b14f23c26c2d032f724fe12275075", "4466f22cc859b43805ba247d2cdc312d", "7fed70e82b73b390dc98a5c79f8e1ac1", "d53a0c1681b880ef3a1a7031fcb634b3", "620fddae7097e9d5f7c107474d67959f", "a7c725358cd7cf9c623fe63698300293"], "iris-will": ["cedffab41f12bf2693ada6809c9ce261", "d5d708ed370ab9cca261314370e1600e", "ddef9ab7cbf625336bc5fa89e7a686b5", "cdc435f5acceb5c54228048e14c9e8dd", "bed2885302455766b6b1b44c5b3874b3", "3024220d651e362b39427e623e49d7c0", "2531ce3ef17ff0595a21f75b85b66ae5", "125287aa3575d4a00bcd8867e09549b9", "48e535bf9a4234d71bfbc6bb967484fa"], "zhenru-mingrui": ["ab43a0099b7158c318ca38d6b53c81c3", "fc3bb7078ef431792caac1bb18662542", "2ec20fa969a790d4cf34b8df0b12f9a3", "dd08bcfc4f99014a23849365b926e16b", "f5770bbea6cf8b4a5eb3fbfb5ec916fd", "0df191d6dada958febb55d0c6b46d200", "3e852af2a968a08cf88aa850d5b46380", "86a465960ca7271328e0a3acb9b2aa73", "957c3d5f43cdd7bae5fcfd20b9f5411d", "6f5a5adec5f86fd216be4f28c63ef92e", "9c6f1034e8903e9b58cab166503efd02"], "jingting-jun": ["56e5835fe5790bb44063cbf86d4ff114", "493850b680c214fd5fbb6edd8f82a576", "951cd66158522a6251c6b260388a6d62", "6da48d7b417919f9cf687e376129c1d0", "42301124084380f29021da8f9269a085", "63943b607a959a4c9af6272084840a35", "986b7f8ed7c8e12cd864ed633733d4d5", "9bea6da708107f639482ba202c465184", "b32079307b576a4179474dfdd5344b6b", "5f2e7c3fb581f40403c3689549b0c25a"], "yuyao-sirui": ["78934ca25e50013c761e9e21eb520b4e", "27602d4599ca2c449270d578629cb014", "009a8b1a254b627907eb043df9024bac", "a9372fdb4ae0864d07e8a032e63fe984", "7df6167ae55122a9458f56ab44786554", "b6ab5e7128781165baafda7c9abfc4a3", "251219599bc20af3165fc4bca74fd740", "81e872e0909e9f0742dc291ef37900c5", "aebc05688ee3034b88e2d13939a9723b", "97c8e2dfb42ff5081c60cd43ec8ce311", "8aa55db1e2031f049ca52e38f2ff0137", "9940c0740529c1875946d75fa69b1355", "c472b0b8a5b625198b1ebe263012bad0"], "under-the-trees": ["4afe8dd8fac189f6918441fd1f3ce363", "08b0cb0d167f0c1706da9da52ca640af", "f2d641a59d92bcd764c51ff66451ffd4", "f7c5573939d882ef3420248f9e7687ad", "59484c4ca03a77b0190a6542f2d12a23", "4fd94e0d38381fdf2a7ce636cf57429c", "8bba19133ee9d3096678df42437a8a09", "294eff44552bc30fdf84718e1e3a709c", "298cdce8c74131a48ff251ab0504c3f3", "07c539439b737cf6f4954279cd252526", "02a86ba9f50373d32f8ef69cc60762e1", "d601d7ec438d83b4af5d51007cc4b4c6"], "london-underground": ["b7d090a5bdd1ae2d33fcc6c6a0fae4f4", "37ad7551fea9f7719d45e89fe8e222d9", "5a6f271741045fc3eddb07aa57366ae9", "71d286134fdf91449ccc70389e714ccc", "f0da3b9f08a1f628c0ab4ca6b3fa3255", "59e2237c131973fc18ef03fe08ed5d06", "19eaff3a731102f87094e08196f72c88", "7646f962d5d141a034705ef8f1a3529b", "28e83cd99442ab83efbd7dadbf970966", "85c2348c1e53cb2b7c857f54ff0d7538", "44effab7f39c56ddcbdb663ffd69fee4", "0c88963b7f6b94cb5458f959624c7e07"], "billy-elina-bath-film": ["62367aaab796cc2b6fb32190a15db76f", "adbc335b2da6fb081db587f2b3b1526f", "6691374c18010769167b50d7e9507a36", "9e175268555c45d5867f3d47c28f001b", "1cc30e0842fc78bb39f4fdd1b3b7561d", "f700c59e14e00145cc6734951c3334fa", "6fc8586b45eeb762627d4a8e91bbde88", "679bb2bdaf402b7be8b0ded291b8a74c", "4f0ddd0a68a63bc61eda20555be99133", "1fe98e68b83bc06e053fc402ca6a3f27", "ea4b267374cc7c842b0f74060aa8c53c", "f813c53be7f3be90183f0c3134618c64", "00581803cc3aafe8c419034c0643d634"]},oldFilms=["032f8129d7dbad98bc57ba3b70044683", "4ccb668213cffb20b648828df85d0acf", "3e9e9e8bb9f1ee881342dbf63b11ab64", "9e1b57fb9b21bd8efeb63f22b7825d19", "d7667ccf2211e235fa2d2fef654793b6", "f7a2a5850ef0e61f491bf3050013718d", "95d02d23fb915b193b3410e0c5e600fd", "5924140a45e44cf2f7d7b8fe0ffe335d", "e6fb2869293b9ddf7fef8945e619fb71", "1d550b998499059c631d8a9839b8102f", "2971404c7090d74cc6ac8c27c2232f5f"],originalSlots={"sneak-peeks": "46abbac75130d42a57f678b1af65d4bb", "photo": "86b188fcb0d141f48fcdb5dfd209ce13", "wedding": "0b36a7a0d0d19de8db4ca9007899cf5e", "engagement": "5e25339cec4a2b116ece6a4b76446fe3", "analogue": "3e96bf22663a520b1232c842e4188dd0", "super8": "032f8129d7dbad98bc57ba3b70044683", "highlight": "5924140a45e44cf2f7d7b8fe0ffe335d", "teaser-film": "e6fb2869293b9ddf7fef8945e619fb71", "films": "1d550b998499059c631d8a9839b8102f", "highlights-film": "1d550b998499059c631d8a9839b8102f"};
+ legacyKeys.bath=["d517c686d919cc3cd32b4a99ee72ab02", "21b7832552134f3f1f8d5ca43f284635", "c7f39cf2daebb59f4c1c7b42b8cfe2c5", "5cc845fafd41090ad28e04ece1c93d3e", "d2c805294c5a0bf275fd04e0ad6a7448", "c4fc38b7ded068eec3fecddfbe3f31e4", "e95968414c462503ddfca52f246c57a1", "65f37d66719e0601ccbaa24f7bdb1ebd", "5dbf9c744a7bedf86eb365fc3ad1782f", "6b2592d1a239ea113b5208c8e8934780"];
+ // Bath has a digital cover on both engagement pages and a separate film story.
+ function bathCover(groups){
+  const feature=document.getElementById('story-bath');
+  const article=document.querySelector('article.story a[href$="/weddings/bath/"],article.story a[href$="/weddings/bath"]')?.closest('article');
+  const card=feature?.matches('.photo-feature')?feature:article;
+  if(!card)return;
+  const link=groups.find(g=>g.linked?.slug==='bath')?.linked;
+  const ids=link?.web.order.filter(id=>legacyKeys.bath.includes(link.images[id]))||[];
+  if(!link?.web.wall||!ids.length){card.remove();return}
+  const id=ids.includes(link.web.cover)?link.web.cover:ids[0];
+  const key=link.images[id],row=link.web.rows[id];
+  card.dataset.galleryMedia=id;
+  const img=card.querySelector('img');
+  if(!img.src.includes(key)){
+   // Detach the old thumbnail so its deferred high-resolution load cannot restore it.
+   const next=el('img');
+   next.alt=link.name+' in Bath';
+   next.src=endpoint+'/'+id+'.jpg';
+   if(card===feature)next.style.transform='none';
+   img.replaceWith(next);
+  }
+  if(card===feature){
+   card.dataset.photoKey=key;
+   for(const [name,v] of Object.entries({x:row.desktop[0],y:row.desktop[1],mx:row.mobile[0],my:row.mobile[1]}))
+    card.style.setProperty('--'+name,v+'%');
+  }else if(link.revision)crop(card.querySelector('img'),row);
+ }
  function linkedWork(groups){
   const key=node=>node.dataset.zoom?.match(/([a-f0-9]{32})\.webp/)?.[1];
   const deck=document.querySelector('.photo-deck .track');
@@ -118,6 +146,24 @@ function mountPublicWork(document,route){
      if(i===0&&title&&existing[key(b)])crop(b.querySelector('img'),w.rows[existing[key(b)]])
     })
     if(merged.length&&row.lastElementChild?.dataset.mobile==='pair'&&merged.filter((_,i)=>layout[i][0]==='pair').length%2)row.lastElementChild.dataset.mobile='wide';
+    if(link.slug==='bath'&&merged.length){
+     // After an edit, pair only neighbouring portraits of the same proportions.
+     let half=null;
+     for(const b of merged){
+      b.dataset.mobile='wide';
+      half=b.classList.contains('single-print')||half?null:b;
+     }
+     if(half)half.classList.add('single-print');
+     const ratio=b=>{const img=b.querySelector('img');return Number(img.getAttribute('width'))/Number(img.getAttribute('height'))};
+     for(let i=1;i<merged.length-1;i++){
+      const a=ratio(merged[i]),b=ratio(merged[i+1]);
+      if(Math.max(a,b)<.9&&Math.abs(a-b)<.015){
+       merged[i].dataset.mobile=merged[i+1].dataset.mobile='pair';i++;
+      }
+     }
+     merged[0].id='photographs';
+     for(const b of merged.slice(1))b.removeAttribute('id');
+    }
     if(!list.length||!w.wall){row.hidden=true;if(title)title.hidden=true}
     if(title&&w.pin)row.parentNode.prepend(title,row);
     refresh=true
@@ -245,7 +291,8 @@ function mountPublicWork(document,route){
     hero.remove();
   }
   const feature=document.querySelector('.photo-feature');
-  if(feature && legacyKeys[feature.dataset.storySlug]){
+  bathCover(groups);
+  if(feature && feature.dataset.storySlug!=='bath' && legacyKeys[feature.dataset.storySlug]){
    const group=groups.find(g=>g.linked?.slug===feature.dataset.storySlug);
    const linked=group?.linked;
    const photo=group?.media.find(m=>linked.images[m.id]===feature.dataset.photoKey);
