@@ -11,6 +11,9 @@
  for(const a of document.querySelectorAll('a[data-story]')){
    a.onclick=e=>{
      if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0)return;
+     if(a.hostname==='gallery.treeringsstudio.com'){
+       a.target='_blank';a.rel='noopener';return;
+     }
      e.preventDefault();
      dlg.querySelector('span').textContent=a.dataset.title;
      video.poster=document.querySelector('.story-end img').src;

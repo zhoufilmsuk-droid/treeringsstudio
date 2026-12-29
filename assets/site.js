@@ -5,7 +5,13 @@ const preview = document.body.dataset.preview === 'yes';
 const zh = document.documentElement.lang === 'zh-Hans';
 const params = new URLSearchParams(location.search);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+function withPublicWork(start) {
+  if(document.documentElement.hasAttribute('data-gallery-pending'))
+    document.addEventListener('gallery-ready',start,{once:true});
+  else start();
+}
 function playExample(container) {
+  if(document.documentElement.hasAttribute('data-gallery-pending'))return;
   const video = one('video.term-sample',container);
   if (!video) return;
   const link = one('.term-link',container);
@@ -15,6 +21,7 @@ function playExample(container) {
   if (!reduced.matches) video.play().catch(()=>{});
 }
 if (one('.rate-guide')) {
+  document.addEventListener('gallery-ready',()=>all('.rate-guide details[open]').forEach(playExample),{once:true});
   // Keep the glossary and direct links usable without duplicating media on page load.
   function openTerm() {
     const entry = document.getElementById(location.hash.slice(1));
@@ -141,6 +148,7 @@ for (const tile of all('.thumb')) {
   });
   tile.addEventListener('pointerleave', () => {video.pause(); video.currentTime = 0;});
 }
+withPublicWork(()=>{
 const filmStrip = one('.films .work-strip');
 if (filmStrip) {
   const cards = all('[data-seat]',filmStrip);
@@ -242,6 +250,7 @@ for (const track of all('.carousel:not(.photo-deck) .track')) {
   }
 }
 mountPhotographs(document);
+});
 // Both pickers use the current CMS prices. Only the coverage names travel in the URL.
 const picker = one('.coverage-picker');
 const coverage = all('[data-coverage]');
@@ -703,7 +712,7 @@ if(form) one("[type=submit]",form).disabled=false;
           large.sizes=photo.sizes;
           large.srcset=photo.dataset.fullSizes;
           await large.decode();
-          if(large.currentSrc && large.currentSrc!==photo.currentSrc) photo.src=large.currentSrc;
+          if(photo.dataset.fullSizes && large.currentSrc && large.currentSrc!==photo.currentSrc) photo.src=large.currentSrc;
         }catch{ /* The smaller rendition is already in the document. */ }
       };
       if(photo.complete) improve();

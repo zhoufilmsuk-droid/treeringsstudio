@@ -20,6 +20,10 @@
   document.addEventListener('click',e=>{
     const a=e.target.closest('a[href]');
     if(!hdLink(a)||dialog.contains(a)||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0)return;
+    // The Gallery player allows embedding on the two official site hosts only.
+    if(['localhost','127.0.0.1',''].includes(location.hostname)){
+      e.stopPropagation();a.target='_blank';a.rel='noopener noreferrer';return;
+    }
     e.preventDefault();e.stopPropagation();
     resume=motion&&!motion.hidden&&motion.textContent==='Pause previews';
     if(resume)motion.click();

@@ -222,6 +222,7 @@ function mountPhotographs(doc) {
   const section=one('.selection[data-linked]');
   if(!section)return;
   const still=one('.service-still',section), links=all('[data-slot]',section);
+  if(!still||!links.length)return;
   const compact=()=>touch.matches||narrow.matches;
   let active=null, requested=null, delay, frame, onscreen=false;
   function playing(){

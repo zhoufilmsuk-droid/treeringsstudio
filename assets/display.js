@@ -2,13 +2,12 @@ function mountPublicWork(document,route){
  const base='https://gallery.treeringsstudio.com',endpoint=base+'/website-display';
  const path=route.replace(/\/index\.html$/,'').replace(/\/$/,'');
  const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e};
- const legacy={'film-jing-full.mp4':'9e1b57fb9b21bd8efeb63f22b7825d19','film-super8-full.mp4':'032f8129d7dbad98bc57ba3b70044683'};
  const filmURL=m=>base+'/website-film/'+m.id+'/';
  function filmLinks(title,items){
   const list=el('div','film-choices');
   for(const m of items){
    const link=el('a','','Watch '+m.label);
-   link.href=filmURL(m);
+   link.dataset.galleryMedia=m.id;link.href=filmURL(m);
    link.setAttribute('aria-label','Watch '+m.label+' — '+title);
    list.append(link)
   }
@@ -36,6 +35,7 @@ function mountPublicWork(document,route){
     const r=w.rows[id],film=m.type==='film',url=base+'/website-film/'+id+'/';
     const still=document.querySelector('.service-still'),term=document.getElementById('term-'+k);
     if(term){
+     term.querySelectorAll('.term-link,.term-photo,.term-sample').forEach(n=>n.dataset.galleryMedia=id);
      const old=term.querySelector('.term-link')?.getAttribute('href');
      if(old)for(const a of document.querySelectorAll('a.term-link'))if(a.getAttribute('href')===old)a.href=film?url:src(id);
      term.querySelectorAll('.term-link,.term-photo').forEach(a=>a.href=film?url:src(id));
@@ -44,7 +44,7 @@ function mountPublicWork(document,route){
     }else if(still&&!k.includes('-')){
      let t=still.querySelector('template[data-service="'+k+'"][data-device=desktop]');
      if(!t){t=el('template');t.dataset.service=k;t.dataset.device='desktop';still.append(t)}
-     const img=el('img');t.content.replaceChildren(img);img.alt=g.title;img.src=poster(m);crop(img,r);
+     t.dataset.galleryMedia=id;const img=el('img');img.dataset.galleryMedia=id;t.content.replaceChildren(img);img.alt=g.title;img.src=poster(m);crop(img,r);
      if(film&&r.preview!=='still'){const v=el('video');t.content.append(v);v.muted=v.defaultMuted=v.loop=v.playsInline=true;v.preload='none';v.src=url+(r.preview==='portrait'?'portrait.mp4':'preview.mp4');crop(v,r)}
     }
    }
@@ -57,6 +57,179 @@ function mountPublicWork(document,route){
  }
  const legacyKeys={"marina-joe": ["5595fd7f184fe67acb109baee06dc679", "1a8bcabe2853abedfffb12d324538d69", "c4f6e691b574f51b29cb774a00ed4c78", "5e02477b46f5b503e64d23f8cc8f878a", "1b01e065130db1dd7b2d72a9d37b984a", "74a4f5d4d7ee9dc740ef3c466251a189", "d1be1ec827567912c9ae96ad30006715", "e28119fb8ba7370ad51332588da7eef5", "9b8b14f23c26c2d032f724fe12275075", "4466f22cc859b43805ba247d2cdc312d", "7fed70e82b73b390dc98a5c79f8e1ac1", "d53a0c1681b880ef3a1a7031fcb634b3", "620fddae7097e9d5f7c107474d67959f", "a7c725358cd7cf9c623fe63698300293"], "iris-will": ["cedffab41f12bf2693ada6809c9ce261", "d5d708ed370ab9cca261314370e1600e", "ddef9ab7cbf625336bc5fa89e7a686b5", "cdc435f5acceb5c54228048e14c9e8dd", "bed2885302455766b6b1b44c5b3874b3", "3024220d651e362b39427e623e49d7c0", "2531ce3ef17ff0595a21f75b85b66ae5", "125287aa3575d4a00bcd8867e09549b9", "48e535bf9a4234d71bfbc6bb967484fa"], "zhenru-mingrui": ["ab43a0099b7158c318ca38d6b53c81c3", "fc3bb7078ef431792caac1bb18662542", "2ec20fa969a790d4cf34b8df0b12f9a3", "dd08bcfc4f99014a23849365b926e16b", "f5770bbea6cf8b4a5eb3fbfb5ec916fd", "0df191d6dada958febb55d0c6b46d200", "3e852af2a968a08cf88aa850d5b46380", "86a465960ca7271328e0a3acb9b2aa73", "957c3d5f43cdd7bae5fcfd20b9f5411d", "6f5a5adec5f86fd216be4f28c63ef92e", "9c6f1034e8903e9b58cab166503efd02"], "jingting-jun": ["56e5835fe5790bb44063cbf86d4ff114", "493850b680c214fd5fbb6edd8f82a576", "951cd66158522a6251c6b260388a6d62", "6da48d7b417919f9cf687e376129c1d0", "42301124084380f29021da8f9269a085", "63943b607a959a4c9af6272084840a35", "986b7f8ed7c8e12cd864ed633733d4d5", "9bea6da708107f639482ba202c465184", "b32079307b576a4179474dfdd5344b6b", "5f2e7c3fb581f40403c3689549b0c25a"], "yuyao-sirui": ["78934ca25e50013c761e9e21eb520b4e", "27602d4599ca2c449270d578629cb014", "009a8b1a254b627907eb043df9024bac", "a9372fdb4ae0864d07e8a032e63fe984", "7df6167ae55122a9458f56ab44786554", "b6ab5e7128781165baafda7c9abfc4a3", "251219599bc20af3165fc4bca74fd740", "81e872e0909e9f0742dc291ef37900c5", "aebc05688ee3034b88e2d13939a9723b", "97c8e2dfb42ff5081c60cd43ec8ce311", "8aa55db1e2031f049ca52e38f2ff0137", "9940c0740529c1875946d75fa69b1355", "c472b0b8a5b625198b1ebe263012bad0"], "under-the-trees": ["4afe8dd8fac189f6918441fd1f3ce363", "08b0cb0d167f0c1706da9da52ca640af", "f2d641a59d92bcd764c51ff66451ffd4", "f7c5573939d882ef3420248f9e7687ad", "59484c4ca03a77b0190a6542f2d12a23", "4fd94e0d38381fdf2a7ce636cf57429c", "8bba19133ee9d3096678df42437a8a09", "294eff44552bc30fdf84718e1e3a709c", "298cdce8c74131a48ff251ab0504c3f3", "07c539439b737cf6f4954279cd252526", "02a86ba9f50373d32f8ef69cc60762e1", "d601d7ec438d83b4af5d51007cc4b4c6"], "london-underground": ["b7d090a5bdd1ae2d33fcc6c6a0fae4f4", "37ad7551fea9f7719d45e89fe8e222d9", "5a6f271741045fc3eddb07aa57366ae9", "71d286134fdf91449ccc70389e714ccc", "f0da3b9f08a1f628c0ab4ca6b3fa3255", "59e2237c131973fc18ef03fe08ed5d06", "19eaff3a731102f87094e08196f72c88", "7646f962d5d141a034705ef8f1a3529b", "28e83cd99442ab83efbd7dadbf970966", "85c2348c1e53cb2b7c857f54ff0d7538", "44effab7f39c56ddcbdb663ffd69fee4", "0c88963b7f6b94cb5458f959624c7e07"], "billy-elina-bath-film": ["62367aaab796cc2b6fb32190a15db76f", "adbc335b2da6fb081db587f2b3b1526f", "6691374c18010769167b50d7e9507a36", "9e175268555c45d5867f3d47c28f001b", "1cc30e0842fc78bb39f4fdd1b3b7561d", "f700c59e14e00145cc6734951c3334fa", "6fc8586b45eeb762627d4a8e91bbde88", "679bb2bdaf402b7be8b0ded291b8a74c", "4f0ddd0a68a63bc61eda20555be99133", "1fe98e68b83bc06e053fc402ca6a3f27", "ea4b267374cc7c842b0f74060aa8c53c", "f813c53be7f3be90183f0c3134618c64", "00581803cc3aafe8c419034c0643d634"]},oldFilms=["032f8129d7dbad98bc57ba3b70044683", "4ccb668213cffb20b648828df85d0acf", "3e9e9e8bb9f1ee881342dbf63b11ab64", "9e1b57fb9b21bd8efeb63f22b7825d19", "d7667ccf2211e235fa2d2fef654793b6", "f7a2a5850ef0e61f491bf3050013718d", "95d02d23fb915b193b3410e0c5e600fd", "5924140a45e44cf2f7d7b8fe0ffe335d", "e6fb2869293b9ddf7fef8945e619fb71", "1d550b998499059c631d8a9839b8102f", "2971404c7090d74cc6ac8c27c2232f5f"],originalSlots={"sneak-peeks": "46abbac75130d42a57f678b1af65d4bb", "photo": "86b188fcb0d141f48fcdb5dfd209ce13", "wedding": "0b36a7a0d0d19de8db4ca9007899cf5e", "engagement": "5e25339cec4a2b116ece6a4b76446fe3", "analogue": "3e96bf22663a520b1232c842e4188dd0", "super8": "032f8129d7dbad98bc57ba3b70044683", "highlight": "5924140a45e44cf2f7d7b8fe0ffe335d", "teaser-film": "e6fb2869293b9ddf7fef8945e619fb71", "films": "1d550b998499059c631d8a9839b8102f", "highlights-film": "1d550b998499059c631d8a9839b8102f"};
  legacyKeys.bath=["d517c686d919cc3cd32b4a99ee72ab02", "21b7832552134f3f1f8d5ca43f284635", "c7f39cf2daebb59f4c1c7b42b8cfe2c5", "5cc845fafd41090ad28e04ece1c93d3e", "d2c805294c5a0bf275fd04e0ad6a7448", "c4fc38b7ded068eec3fecddfbe3f31e4", "e95968414c462503ddfca52f246c57a1", "65f37d66719e0601ccbaa24f7bdb1ebd", "5dbf9c744a7bedf86eb365fc3ad1782f", "6b2592d1a239ea113b5208c8e8934780"];
+ function bindFilmMedia(groups){
+  const films=new Map(),slots=new Map();
+  for(const group of groups){
+   const web=group.linked?.web||group.website;
+   for(const m of group.media){
+    if(m.type!=='film'||!/^[a-f0-9]{32}$/.test(m.id))continue;
+    const entry={m,web,name:group.linked?.name||group.title};
+    films.set(m.id,entry);
+    for(const [key,id] of Object.entries(web?.slots||{})){
+     if(id===m.id&&(!slots.has(key)||web.saved>slots.get(key).web.saved))slots.set(key,entry)
+    }
+   }
+  }
+  function discard(node){
+   for(const v of node.matches('video')?[node]:node.querySelectorAll('video')){
+    v.pause();v.removeAttribute('src');v.removeAttribute('poster');v.load()
+   }
+   node.remove()
+  }
+  // Four original clips match the Gallery preview files byte for byte.
+  // Other edits use a separate framing or duration and share the film's grant.
+  function preview(v,id){
+   if(!v)return;
+   v.dataset.galleryMedia=id;
+   if(/\/film-2025-0[1345]\.mp4$/.test(v.getAttribute('src')||''))v.src=filmURL({id})+'preview.mp4'
+  }
+  const identify=url=>url?.match(/\/website-film\/([a-f0-9]{32})\//)?.[1];
+  // Preserve the term definition when withdrawing an example, including any open inline copy.
+  for(const key of ['teaser-film','highlights-film']){
+   const term=document.getElementById('term-'+key);
+   if(!term)continue;
+   const slot=slots.get(key),link=term.querySelector('.term-link');
+   const selector='.inline-term .term-link';
+   const copies=[...document.querySelectorAll(selector)].filter(a=>link&&a.href===link.href);
+   if(!slot){
+    for(const node of [...term.querySelectorAll('.term-link,.term-sample,.sample-note'),...copies])discard(node);
+    continue
+   }
+   const {m,name}=slot,url=filmURL(m),v=term.querySelector('video.term-sample');
+   for(const a of [link,...copies])if(a){a.href=url;a.dataset.galleryMedia=m.id}
+   if(v&&m.id!==originalSlots[key]){
+    v.poster=url+'poster.jpg';v.src=url+'preview.mp4';v.setAttribute('aria-label',name+' · '+m.label+' preview');
+    const note=term.querySelector('.sample-note');if(note)note.textContent=name
+   }
+   preview(v,m.id)
+  }
+  for(const t of document.querySelectorAll('template[data-service]')){
+   const key=t.dataset.service;
+   if(!['films','highlight','couple','super8'].includes(key))continue;
+   const slot=slots.get(key);
+   // placements() supplies a new template if the slot is assigned elsewhere.
+   if(!slot||slot.m.id!==originalSlots[key]){t.remove();continue}
+   t.dataset.galleryMedia=slot.m.id;
+   preview(t.content.querySelector('video'),slot.m.id)
+  }
+  for(const a of document.querySelectorAll('a[href*="/website-film/"]')){
+   const id=identify(a.href);
+   if(!id)continue;
+   const film=films.get(id);
+   if(!film||film.web?.wall===false&&a.matches('.work-card,.film-feature,.new-film a,.watch-story,.story-end a')){
+    discard(a.closest('.story-end,.new-film,.work-card')||a);continue
+   }
+   a.dataset.galleryMedia=id;
+   preview(a.querySelector('video'),id)
+  }
+  for(const frame of document.querySelectorAll('.film-screen iframe')){
+   if(!films.has(identify(frame.src))){frame.closest('dialog')?.close();frame.remove()}
+  }
+ }
+
+ // Local renditions preserve the approved crops. The live grant owns every use,
+ // including secondary links, embedded pictures and the invisible hover templates.
+ function bindStillMedia(groups) {
+  const photos=new Map(), ids=new Set(), slots=new Map(), stories=new Map();
+  for(const g of groups) {
+   const link=g.linked,w=link?.web||g.website;
+   const allowed=new Set(g.media.filter(m=>m.type==='photo').map(m=>m.id));
+   for(const id of allowed)ids.add(id);
+   if(!w)continue;
+   for(const [key,id] of Object.entries(w.slots||{}))if(allowed.has(id)&&(!slots.has(key)||slots.get(key).saved<w.saved))slots.set(key,{id,saved:w.saved});
+   if(!link)continue;
+   const list=w.order.filter(id=>allowed.has(id)&&link.images[id]);
+   if(w.wall&&list.length)stories.set(link.slug,link);
+   for(const id of list)photos.set(link.images[id],{id,wall:w.wall,link});
+  }
+  function photo(img) {
+   if(!img)return;
+   const url=img.dataset.fullSizes||img.getAttribute('srcset')||img.getAttribute('src')||'';
+   const key=url.match(/([a-f0-9]{32})(?:-\d+)?\.webp/)?.[1];
+   return photos.get(key)
+  }
+  const identify=(holder,hit)=>{
+   holder.dataset.galleryMedia=hit.id;
+   const img=holder.querySelector('img');if(img)img.dataset.galleryMedia=hit.id
+  };
+  const removeSample=term=>{
+   const link=term.querySelector('.term-link');
+   for(const copy of document.querySelectorAll('.inline-term .term-link'))if(link&&copy.href===link.href)copy.remove();
+   term.querySelectorAll('.term-kind,.term-link,.term-photo,.term-selection,.sample-note').forEach(e=>e.remove())
+  };
+  const deck=document.querySelector('.photo-deck[data-single-hero]');
+  if(deck?.dataset.singleHero){
+   const id=deck.dataset.singleHero;
+   if(!ids.has(id)){
+    deck.closest('.spread')?.classList.remove('photo-cover');
+    deck.remove()
+   }else identify(deck,{id})
+  }
+  for(const tile of document.querySelectorAll('.story-cover[data-story-slug]')){
+   const slug=tile.dataset.storySlug;
+   if(legacyKeys[slug]&&!stories.has(slug))tile.remove()
+  }
+  for(const row of document.querySelectorAll('.portfolio')){
+   const title=row.previousElementSibling?.matches('.story-title')?row.previousElementSibling:null;
+   for(const b of row.querySelectorAll('button[data-zoom]')){
+    const key=b.dataset.zoom.match(/([a-f0-9]{32})\.webp/)?.[1];
+    if(!key||!knownPhotos.has(key))continue;
+    const hit=photos.get(key);
+    if(!hit?.wall)b.remove();else identify(b,hit)
+   }
+   if(!row.children.length){title?.remove();row.remove()}
+  }
+  // The homepage cards and the engagement overview use independently composed
+  // covers, so a new story cover must not overwrite their original framing.
+  for(const card of document.querySelectorAll('article.story,.work-card:not([data-seat]),.office-hero>figure')){
+   const img=card.querySelector('img');if(!img)continue;
+   if(card.querySelector('a[href$="/weddings/bath/"],a[href$="/weddings/bath"]'))continue;
+   const hit=photo(img),office=card.matches('.office-hero>figure');
+   if(hit&&(office||hit.wall)){identify(card,hit);continue}
+   if(office)card.parentElement.classList.remove('has-photo');
+   card.remove()
+  }
+  for(const row of document.querySelectorAll('.work-row:not(.films) .work-strip')){
+   row.dataset.count=row.children.length;
+   if(!row.children.length)row.closest('.work-row').remove()
+  }
+  const still=document.querySelector('.service-still');
+  if(still){
+   for(const t of still.querySelectorAll('template[data-service]')){
+    if(t.content.querySelector('video'))continue;
+    const key=t.dataset.service,img=t.content.querySelector('img'),hit=photo(img);
+    if(!hit||slots.get(key)?.id!==originalSlots[key]){t.remove();continue}
+    t.dataset.galleryMedia=hit.id;img.dataset.galleryMedia=hit.id
+   }
+   const img=still.querySelector('img'),hit=photo(img);
+   if(hit)identify(still,hit);
+   else{
+    // Use an approved still as the resting state, never a revoked thumbnail.
+    const fallback=[...still.querySelectorAll('template[data-device="desktop"]')].find(t=>!t.content.querySelector('video'));
+    const old=still.querySelector('picture')||img;
+    if(fallback&&old){
+     old.replaceWith(fallback.content.cloneNode(true));still.dataset.galleryMedia=fallback.dataset.galleryMedia
+    }else still.remove()
+   }
+  }
+  const sneak=document.getElementById('term-sneak-peeks');
+  if(sneak){
+   const hit=photo(sneak.querySelector('.term-photo img')),id=slots.get('sneak-peeks')?.id;
+   if(!id||(!hit&&id===originalSlots['sneak-peeks']))removeSample(sneak);
+   else for(const node of sneak.querySelectorAll('.term-link,.term-photo'))identify(node,{id})
+  }
+  const example=document.querySelector('.term-selection');
+  if(example){
+   const term=example.closest('details');
+   for(const img of example.querySelectorAll('img')){
+    const hit=photo(img);
+    if(hit?.wall)img.dataset.galleryMedia=hit.id;else img.remove()
+   }
+   if(!example.querySelector('img'))removeSample(term)
+  }
+  for(const d of document.querySelectorAll('.rate-guide details'))if(!d.querySelector('.term-link'))removeSample(d);
+ }
+ const knownPhotos=new Set(Object.values(legacyKeys).flat());
  // Bath has a digital cover on both engagement pages and a separate film story.
  function bathCover(groups){
   const feature=document.getElementById('story-bath');
@@ -101,7 +274,7 @@ function mountPublicWork(document,route){
     tile.dataset.galleryMedia=cover;
     const img=tile.querySelector('img');
     if(link.revision||!existing[img.getAttribute('src').split('/').pop().slice(0,32)]){
-     img.removeAttribute('srcset');img.src=endpoint+'/'+cover+'.jpg';crop(img,w.rows[cover])
+     img.removeAttribute('srcset');delete img.dataset.fullSizes;img.src=endpoint+'/'+cover+'.jpg';crop(img,w.rows[cover])
     }
     if(w.pin)tile.parentNode.prepend(tile);
    }
@@ -251,6 +424,7 @@ function mountPublicWork(document,route){
     }
    }
    if(!media.size){
+     card?.remove();
     if(body)body.textContent='This story is currently unavailable.';
     continue
    }
@@ -284,12 +458,8 @@ function mountPublicWork(document,route){
  }
  function update(groups){
   if(!Array.isArray(groups)||!groups.every(g=>Array.isArray(g.media)))return;
-  // Keep the chosen cover independent of Gallery ordering, and honour withdrawal.
-  const hero=document.querySelector('.photo-deck[data-single-hero]');
-  if(hero?.dataset.singleHero && !groups.some(g=>g.media.some(m=>m.id===hero.dataset.singleHero))){
-    hero.closest('.spread')?.classList.remove('photo-cover');
-    hero.remove();
-  }
+  bindFilmMedia(groups);
+  bindStillMedia(groups);
   const feature=document.querySelector('.photo-feature');
   bathCover(groups);
   if(feature && feature.dataset.storySlug!=='bath' && legacyKeys[feature.dataset.storySlug]){
@@ -302,17 +472,8 @@ function mountPublicWork(document,route){
   activateSelections(groups);
   groups.sort((a,b)=>Number(!!b.website?.pin)-Number(!!a.website?.pin)||(b.website?.saved||0)-(a.website?.saved||0)||(a.filmOrder||0)-(b.filmOrder||0));
   placements(groups);
-  const active=new Set(groups.flatMap(g=>g.media.map(m=>m.id))),shown=new Set();
-  for(const node of document.querySelectorAll('a[href*="/website-film/"],a[href*="film-jing-full.mp4"],video[src*="film-super8-full.mp4"]')){
-   const url=node.href||node.src;
-   const id=url.match(/\/website-film\/([a-f0-9]{32})\//)?.[1]||legacy[url.split('/').pop()];
-   if(!id)continue;
-   shown.add(id);
-   if(active.has(id))continue;
-   const item=node.closest('.story-end,.new-film,.work-card')||node;
-   if(node.classList.contains('term-link')){node.remove();continue}
-   item.remove()
-  }
+  const shown=new Set([...document.querySelectorAll('a[href*="/website-film/"]')]
+   .map(a=>a.href.match(/\/website-film\/([a-f0-9]{32})\//)?.[1]).filter(Boolean));
   // Remember the existing cover before linkedWork narrows a record to its new items.
   const films=['/films','/engagement/films','/super-8'].includes(path);
   const covers=new Map();
@@ -364,7 +525,7 @@ function mountPublicWork(document,route){
      const button=el('button'),image=el('img');
      image.loading='lazy';image.alt=g.title+' — '+(i+1);image.src=endpoint+'/'+m.id+'.jpg';
      crop(image,g.website?.rows[m.id]);if(m.id===g.cover)button.className='web-cover';
-     button.dataset.zoom=image.src;button.append(image);row.append(button)
+     button.dataset.galleryMedia=m.id;button.dataset.zoom=image.src;button.append(image);row.append(button)
     }
     const match=g.website&&wall&&[...wall.querySelectorAll('a.story-title')].filter(a=>a.textContent.trim().toLowerCase()===g.title.trim().toLowerCase());
     if(match?.length===1&&match[0].nextElementSibling?.matches('.portfolio')){
@@ -387,7 +548,7 @@ function mountPublicWork(document,route){
      continue
     }
     const m=items[0],url=filmURL(m);
-    const card=el('article','display-film'),img=el('img');
+    const card=el('article','display-film'),img=el('img');card.dataset.galleryMedia=m.id;
     img.alt='';img.loading='lazy';img.src=url+'poster.jpg';
     const r=g.website?.rows[m.id];if(r?.poster)img.src=endpoint+'/'+r.poster+'.jpg';
     crop(img,r);
@@ -437,16 +598,61 @@ function mountPublicWork(document,route){
    else (start.parentNode.querySelector('p.text')||start).after(added)
   }
  }
- fetch(endpoint,{cache:'no-store',credentials:'omit'}).then(r=>r.ok?r.json():null).then(groups=>{
-   if(!groups)throw Error();
-   update(groups);
-   if(location.hash.startsWith('#story-')&&document===window.document)document.getElementById(location.hash.slice(1))?.scrollIntoView();
-  }).catch(()=>{
-   const body=document.querySelector('[data-gallery-story]');
-   if(body&&!body.children.length)body.textContent='Photographs could not load. Please refresh the page.'
-  });
+ // Gallery is the live allow-list. A slow or failed request must never fall
+ // back to revealing an old static selection. Keep all navigation and enquiry UI.
+ const docRoot=document.documentElement;
+ const preview=document!==window.document;
+ let last,requesting=false;
+ function finish(){
+  for(const group of document.querySelectorAll('.stories,.office-stories,.photo-wall')){
+   if(!group.querySelector('a:not([hidden]),button:not([hidden]),.new-film'))group.remove()
+  }
+  if(document.body.dataset.page==='project'&&!document.querySelector('main [data-zoom],main .watch-story')){
+   const note=el('section','wrap intro');
+   note.append(el('h1','','This story is currently unavailable.'));
+   const back=el('a','line','Explore our work');back.href='../../photography/';note.append(back);
+   document.querySelector('main').replaceChildren(note)
+  }
+  docRoot.removeAttribute('data-gallery-pending');
+  document.dispatchEvent(new Event('gallery-ready'));
+  if(!preview&&location.hash.startsWith('#story-'))document.getElementById(location.hash.slice(1))?.scrollIntoView()
+ }
+ async function check(){
+  if(requesting)return;
+  requesting=true;
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
+  let groups;
+  try{
+   const response=await fetch(endpoint,{cache:'no-store',credentials:'omit',signal:controller.signal});
+   if(!response.ok)throw Error('No Gallery feed');
+   const data=await response.json();
+   if(!Array.isArray(data)||!data.every(g=>g&&Array.isArray(g.media)))throw Error('Invalid Gallery feed');
+   groups=data
+  }catch{groups=[]}
+  finally{clearTimeout(timer);requesting=false}
+  if(!document.defaultView||document.defaultView.document!==document)return;
+  const signature=JSON.stringify(groups);
+  if(last!==undefined){
+   if(last!==signature){
+    docRoot.setAttribute('data-gallery-pending','');
+    for(const dialog of document.querySelectorAll('dialog[open]'))dialog.close();
+    for(const v of document.querySelectorAll('video'))v.pause();
+    window.location.reload()
+   }
+   return
+  }
+  last=signature;
+  update(groups);
+  finish()
+ }
+ check();
+ if(!preview){
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
+  window.addEventListener('pageshow',e=>{if(e.persisted)check()})
+ }
 }
-if(!location.pathname.startsWith('/admin')){
- mountPublicWork(document,location.pathname);
- window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
+if(!location.pathname.startsWith('/admin')&&document.documentElement.hasAttribute('data-gallery-pending')){
+ const url=new URL(location.href),service=url.searchParams.get('service');
+ const route=service&&url.pathname.replace(/\/$/,'')==='/engagement'?'/engagement/'+service:url.pathname;
+ mountPublicWork(document,route);
 }

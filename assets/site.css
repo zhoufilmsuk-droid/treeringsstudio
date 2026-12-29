@@ -759,8 +759,6 @@ body:has(dialog[open]){overflow:hidden}
 .sample-note{display:block;margin:.6rem 0 1.35rem;color:var(--soft);font-size:.8rem;line-height:1.6}
 @media(max-width:480px){.rate-guide .term-kind{font-size:.7rem}}
 
-.email-enquiry{display:grid;justify-items:start;gap:1.2rem;align-content:center;max-width:48ch}.email-enquiry .direct-email{user-select:all;overflow-wrap:anywhere}.email-actions{display:flex;gap:1.1rem;flex-wrap:wrap}
-
 /* Secondary actions for the selected wedding packages */
 .package-share,.rate-actions{display:flex;align-items:center;flex-wrap:wrap}
 .package-share{color:var(--accent);gap:.35rem .7rem;font:500 .86rem/1.35 Manrope,Arial,sans-serif}
@@ -797,3 +795,5 @@ body:has(dialog[open]){overflow:hidden}
   .rate-actions .package-share{font-size:.76rem}
 }
 @media print{.package-share,.selected-package{display:none!important}}
+
+.email-enquiry{display:grid;justify-items:start;gap:1.2rem;align-content:center;max-width:48ch}.email-enquiry .direct-email{user-select:all;overflow-wrap:anywhere}.email-actions{display:flex;gap:1.1rem;flex-wrap:wrap}

@@ -53,3 +53,10 @@
 @media(hover:hover) and (prefers-reduced-motion:no-preference){.story-cover:hover img{transform:scale(1.02)}}
 @media(max-width:770px){.story-covers{grid-template-columns:1fr;row-gap:2.25rem}.story-cover figure{aspect-ratio:1.19}.story-caption{gap:.55rem}.story-name{font-size:1.72rem}.story-action{font-size:.74rem}}
 @media(max-width:355px){.story-name{font-size:1.43rem}.story-action{font-size:.68rem;gap:.22rem}}
+
+/* Do not show a saved cover or sample until Gallery confirms its use. */
+html[data-gallery-pending] main :is(.photo-deck,.work-row,.photo-wall,.portfolio,.photo-feature,.film-feature,.new-film,.stories,.service-still,.office-hero figure,.story-end,.watch-story,.term-link,.term-kind,.term-selection,.term-photo,.term-sample,.sample-note,.story-title,.display-additions){
+ visibility:hidden!important;pointer-events:none!important
+}
+main :is(.work-row,.portfolio,.story-title,.photo-wall,.story-cover,.service-still)[hidden]{display:none!important}
+.rate-guide .term-selection img:only-child{grid-column:1/-1}
