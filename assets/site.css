@@ -357,7 +357,8 @@ footer{background:var(--ink);color:var(--paper);padding:3.4rem 0 2rem}
 #privacy-choice div{display:flex;gap:.6rem}
 #privacy-choice button{border:1px solid var(--soft);border-radius:2px;padding:.38rem 1rem;min-height:42px}
 #privacy-choice button:hover{background:var(--tint)}
-#privacy-choice.open{position:fixed;bottom:0;z-index:10;inset-inline:0;box-shadow:0 -4px 20px #2c201410}
+/* Keep the banner's own height after the footer, including wrapped text and the safe area. */
+#privacy-choice.open{position:sticky;bottom:0;z-index:10;box-shadow:0 -4px 20px #2c201410}
 @media(max-width:720px){
   #privacy-choice{display:grid;justify-content:stretch;text-align:center;font-size:.8rem;padding-inline:1rem}
   #privacy-choice div{display:grid;grid-template-columns:1fr 1fr;width:min(100%,25rem);margin-inline:auto}

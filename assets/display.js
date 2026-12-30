@@ -699,7 +699,17 @@ function mountPublicWork(document,route){
  function mountTermPreviews(){
   const view=document.defaultView;
   const reduced=view.matchMedia('(prefers-reduced-motion: reduce)');
-  for(const video of document.querySelectorAll('.rate-guide details video.term-sample')){
+  const samples=document.querySelectorAll('.rate-guide details video.term-sample');
+  const offscreen=view.IntersectionObserver && new view.IntersectionObserver(entries=>{
+   for(const entry of entries)if(!entry.isIntersecting)entry.target.pause()
+  });
+  for(const video of samples){
+   offscreen?.observe(video);
+   // This includes native controls and the inline WeChat retry button.
+   video.addEventListener('play',()=>{
+    if(video.paused)return;
+    for(const other of samples)if(other!==video)other.pause()
+   });
    const term=video.closest('details');
    const frame=el('div','term-preview');
    const retry=previewButton(term.querySelector('summary span').textContent.trim());
@@ -711,12 +721,15 @@ function mountPublicWork(document,route){
     if(!term.open||document.hidden)return;
     if(video.error)video.load();
     // Invoke play directly in the tap handler. Keep native controls and the full-film link.
-    video.play().catch(()=>{if(term.open&&video.paused)retry.hidden=false})
+    video.play().catch(error=>{
+     if(error.name!=='AbortError'&&term.open&&video.paused)retry.hidden=false
+    })
    }
    function update(){
     if(!term.open||document.hidden){video.pause();retry.hidden=true;return}
     if(reduced.matches||view.navigator.connection?.saveData){video.pause();retry.hidden=true;return}
-    start()
+    const rect=video.getBoundingClientRect();
+    if(rect.bottom>0&&rect.top<view.innerHeight)start()
    }
    retry.onclick=start;
    video.addEventListener('playing',()=>{retry.hidden=true});
