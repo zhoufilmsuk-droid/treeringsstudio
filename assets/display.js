@@ -697,20 +697,70 @@ function mountPublicWork(document,route){
   const clips=[...document.querySelectorAll('.films .work-strip video[data-film-preview][src],.display-film video[data-preview-src]')];
   if(!clips.length||!view.IntersectionObserver)return;
   const reduced=view.matchMedia('(prefers-reduced-motion: reduce)');
-  const visible=new Set();
+  const visible=new Set(),playing=new Set(),retries=new Map();
   let enabled=!reduced.matches&&!view.navigator.connection?.saveData;
-  function sync(){
-   if(motion)motion.textContent=enabled?'Pause previews':'Play previews';
+  const eligible=v=>enabled&&!document.hidden&&!player?.open&&visible.has(v);
+  const canPause=()=>enabled&&(!visible.size||playing.size>0);
+  function updateButton(){
+   if(motion)motion.textContent=canPause()?'Pause previews':'Play previews'
+  }
+  function clearRetry(v){
+   retries.get(v)?.remove();
+   retries.delete(v)
+  }
+  function blocked(v){
+   if(!eligible(v)||!v.paused)return;
+   playing.delete(v);
+   updateButton();
+   const frame=v.parentElement;
+   if(!frame.querySelector('img')&&v.poster){
+    const cover=el('img');cover.alt='';cover.src=v.poster;
+    cover.className=v.className;
+    cover.style.cssText=v.style.cssText;
+    frame.prepend(cover)
+   }
+   if(frame.querySelector('img'))v.hidden=true;
+   if(retries.has(v))return;
+   let card=v.closest('.work-card,.display-film');
+   // Keep the retry button outside the full-film link, including single-film cards.
+   if(card.matches('a')){
+    const link=card;
+    card=el('article',link.className);
+    Object.assign(card.dataset,link.dataset);
+    link.className='single-film-link';
+    link.replaceWith(card);
+    card.append(link)
+   }
+   const retry=el('button','preview-retry','Play preview');
+   retry.type='button';
+   retry.setAttribute('aria-label','Play preview — '+card.querySelector('h3').textContent.trim());
+   retry.onclick=()=>start(v);
+   retries.set(v,retry);
+   card.append(retry)
+  }
+  function start(v){
+   if(!eligible(v)||!v.paused)return;
+   if(!v.hasAttribute('src')){
+    v.poster=v.parentElement.querySelector('img').src;
+    v.src=v.dataset.previewSrc
+   }
+   if(v.error)v.load();
+   // Stay in the tap handler. Some in-app browsers require a gesture for each clip.
+   v.hidden=false;
+   v.play().catch(()=>blocked(v))
+  }
+  function sync(retry=false){
    for(const v of clips){
-    if(!enabled||document.hidden||player?.open||!visible.has(v)){
+    if(!eligible(v)){
+     playing.delete(v);
+     clearRetry(v);
      v.pause();
      if(v.dataset.previewSrc)v.hidden=true;
      continue
     }
-    if(!v.paused)continue;
-    if(!v.hasAttribute('src'))v.src=v.dataset.previewSrc;
-    v.play().catch(()=>{if(v.paused&&v.dataset.previewSrc)v.hidden=true})
+    if(retry===true||!retries.has(v))start(v)
    }
+   updateButton()
   }
   const observer=new view.IntersectionObserver(entries=>{
    for(const entry of entries){
@@ -721,13 +771,19 @@ function mountPublicWork(document,route){
   });
   for(const v of clips){
    v.muted=v.defaultMuted=v.playsInline=true;
-   if(v.dataset.previewSrc)v.addEventListener('playing',()=>{if(!v.paused)v.hidden=false});
+   v.addEventListener('playing',()=>{
+    if(v.paused||!eligible(v))return;
+    playing.add(v);
+    clearRetry(v);
+    updateButton()
+   });
+   v.addEventListener('pause',()=>{if(v.paused&&playing.has(v))blocked(v)});
    // Observe the stable frame: a hidden preview video has no layout box.
    observer.observe(v.parentElement)
   }
   if(motion){
    motion.hidden=false;
-   motion.onclick=()=>{enabled=!enabled;sync()}
+   motion.onclick=()=>{enabled=!canPause();sync(true)}
   }
   reduced.addEventListener('change',()=>{enabled=!reduced.matches&&!view.navigator.connection?.saveData;sync()});
   player?.addEventListener('close',sync);
