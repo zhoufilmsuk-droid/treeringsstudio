@@ -353,11 +353,17 @@ footer{background:var(--ink);color:var(--paper);padding:3.4rem 0 2rem}
 }
 .legal{grid-column:1/-1;border-top:1px solid #ffffff45;padding-top:1.4rem;font-size:.76rem}
 .legal span{margin-right:auto}
-#privacy-choice{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:1.1rem var(--side);gap:.75rem;font-size:.82rem;background:var(--paper);border-top:1px solid var(--line)}
-#privacy-choice div{display:flex;gap:.65rem}
-#privacy-choice button{border:1px solid var(--ink);border-radius:1px;padding:.45rem 1.2rem;min-height:42px}
+#privacy-choice{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:.5rem var(--side) calc(.5rem + env(safe-area-inset-bottom,0px));gap:.35rem 1rem;font-size:.82rem;line-height:1.45;background:var(--paper);border-top:1px solid var(--line)}
+#privacy-choice div{display:flex;gap:.6rem}
+#privacy-choice button{border:1px solid var(--soft);border-radius:2px;padding:.38rem 1rem;min-height:42px}
 #privacy-choice button:hover{background:var(--tint)}
-#privacy-choice.open{position:fixed;bottom:0;z-index:10;inset-inline:0;box-shadow:0 -8px 36px #2c201418}
+#privacy-choice.open{position:fixed;bottom:0;z-index:10;inset-inline:0;box-shadow:0 -4px 20px #2c201410}
+@media(max-width:720px){
+  #privacy-choice{display:grid;justify-content:stretch;text-align:center;font-size:.8rem;padding-inline:1rem}
+  #privacy-choice div{display:grid;grid-template-columns:1fr 1fr;width:min(100%,25rem);margin-inline:auto}
+  #privacy-choice button{padding:.25rem .5rem;min-height:40px}
+  #privacy-choice p a{white-space:nowrap}
+}
 .privacy,.pricing,.intro{padding-block:var(--gap)}
 .privacy,.pricing{max-width:1160px}
 .privacy h1,.pricing h1,.intro h1{margin:1.3rem 0 1.9rem}

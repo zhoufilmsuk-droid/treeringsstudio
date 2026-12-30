@@ -10,28 +10,11 @@ function withPublicWork(start) {
     document.addEventListener('gallery-ready',start,{once:true});
   else start();
 }
-function playExample(container) {
-  if(document.documentElement.hasAttribute('data-gallery-pending'))return;
-  const video = one('video.term-sample',container);
-  if (!video) return;
-  const link = one('.term-link',container);
-  if (link) link.onclick = ()=>video.pause();
-  video.muted = true;
-  video.preload = 'metadata';
-  if (!reduced.matches) video.play().catch(()=>{});
-}
 if (one('.rate-guide')) {
-  document.addEventListener('gallery-ready',()=>all('.rate-guide details[open]').forEach(playExample),{once:true});
   // Keep the glossary and direct links usable without duplicating media on page load.
   function openTerm() {
     const entry = document.getElementById(location.hash.slice(1));
     if (entry?.matches('.rate-guide details')) entry.open = true;
-  }
-  for (const entry of all('.rate-guide details')) {
-    entry.addEventListener('toggle', () => {
-      if (entry.open) playExample(entry);
-      else one('video',entry)?.pause();
-    });
   }
   window.addEventListener('hashchange',openTerm);
   openTerm();
@@ -150,41 +133,14 @@ for (const tile of all('.thumb')) {
 }
 withPublicWork(()=>{
 const filmStrip = one('.films .work-strip');
-// The wedding list, including Gallery additions, is managed by mountPublicWork.
+// Only seat navigation lives here. Gallery-authorised playback is shared with /films/.
 if (filmStrip && document.body.dataset.page !== 'films') {
   const cards = all('[data-seat]',filmStrip);
   const videos = all('[data-film-preview]',filmStrip);
   const options = videos.length ? cards.filter(card=>card.matches('.work-card')) : cards;
   const wide = matchMedia('(min-width:721px)');
-  const nav = one('.film-nav'), motion = one('.preview-motion');
-  const visible = new Set();
-  let enabled = !reduced.matches;
+  const nav = one('.film-nav');
   const lead = () => one('[data-seat="0"]',filmStrip);
-  function syncPreviews() {
-    if (motion) motion.textContent = enabled ? 'Pause previews' : 'Play previews';
-    const main = wide.matches && cards.length === 3 ? lead() : null;
-    for (const video of videos) {
-      if (enabled && !document.hidden && visible.has(video) && (!main || main.contains(video))) {
-        video.muted = true;
-        if (video.paused) video.play().catch(()=>{});
-      } else video.pause();
-    }
-  }
-  if (videos.length) {
-    const observer = new IntersectionObserver(entries=>{
-      for (const entry of entries) {
-        if (entry.isIntersecting && entry.intersectionRatio >= .25) visible.add(entry.target);
-        else visible.delete(entry.target);
-      }
-      syncPreviews();
-    },{threshold:[0,.25]});
-    videos.forEach(video=>observer.observe(video));
-    motion.hidden = false;
-    motion.onclick = () => {enabled = !enabled;syncPreviews();};
-    document.addEventListener('visibilitychange',syncPreviews);
-    reduced.addEventListener('change',()=>{enabled = !reduced.matches;syncPreviews();});
-    syncPreviews();
-  }
   if (nav) {
     // Keep the same video nodes and links, swapping only their places on the page.
     function promote(card) {
@@ -202,7 +158,7 @@ if (filmStrip && document.body.dataset.page !== 'films') {
         frame.animate({transformOrigin:['0 0','0 0'],transform:[from,'none'],zIndex:[2-i,2-i]},
           {duration:440,easing:'cubic-bezier(.22,.7,.22,1)'});
       });
-      syncPreviews();
+      filmStrip.dispatchEvent(new Event('film-seat-change'));
     }
     nav.hidden = options.length < 2;
     if (videos.length && !options.includes(lead())) promote(options[0]);
@@ -222,7 +178,7 @@ if (filmStrip && document.body.dataset.page !== 'films') {
       if (card && card!==lead()) timer=setTimeout(()=>promote(card),240);
     });
     filmStrip.addEventListener('pointerleave',resetHover);
-    wide.addEventListener('change',()=>{resetHover();syncPreviews();});
+    wide.addEventListener('change',()=>{resetHover();filmStrip.dispatchEvent(new Event('film-seat-change'));});
   }
 }
 for (const track of all('.carousel:not(.photo-deck) .track')) {

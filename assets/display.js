@@ -689,8 +689,46 @@ function mountPublicWork(document,route){
  const docRoot=document.documentElement;
  const preview=document!==window.document;
  let last,requesting=false;
- // The wedding list and the editor's script-free iframe share this controller.
- function mountWeddingPreviews(){
+ function previewButton(title){
+  const button=el('button','preview-retry','Play preview');
+  button.type='button';
+  button.setAttribute('aria-label','Play preview — '+title);
+  return button
+ }
+ // Wait for Gallery permissions before binding any sample, including an open deep link.
+ function mountTermPreviews(){
+  const view=document.defaultView;
+  const reduced=view.matchMedia('(prefers-reduced-motion: reduce)');
+  for(const video of document.querySelectorAll('.rate-guide details video.term-sample')){
+   const term=video.closest('details');
+   const frame=el('div','term-preview');
+   const retry=previewButton(term.querySelector('summary span').textContent.trim());
+   retry.hidden=true;
+   video.before(frame);
+   frame.append(video,retry);
+   video.muted=video.defaultMuted=video.playsInline=true;
+   function start(){
+    if(!term.open||document.hidden)return;
+    if(video.error)video.load();
+    // Invoke play directly in the tap handler. Keep native controls and the full-film link.
+    video.play().catch(()=>{if(term.open&&video.paused)retry.hidden=false})
+   }
+   function update(){
+    if(!term.open||document.hidden){video.pause();retry.hidden=true;return}
+    if(reduced.matches||view.navigator.connection?.saveData){video.pause();retry.hidden=true;return}
+    start()
+   }
+   retry.onclick=start;
+   video.addEventListener('playing',()=>{retry.hidden=true});
+   term.querySelector('.term-link')?.addEventListener('click',()=>video.pause());
+   term.addEventListener('toggle',update);
+   reduced.addEventListener('change',update);
+   document.addEventListener('visibilitychange',()=>{if(document.hidden)video.pause()});
+   if(term.open)update()
+  }
+ }
+ // The homepage, wedding list and script-free CMS preview use the same playback state.
+ function mountFilmPreviews(){
   const view=document.defaultView;
   const motion=document.querySelector('.films .preview-motion');
   const player=document.querySelector('.film-screen');
@@ -699,7 +737,11 @@ function mountPublicWork(document,route){
   const reduced=view.matchMedia('(prefers-reduced-motion: reduce)');
   const visible=new Set(),playing=new Set(),retries=new Map();
   let enabled=!reduced.matches&&!view.navigator.connection?.saveData;
-  const eligible=v=>enabled&&!document.hidden&&!player?.open&&visible.has(v);
+  const strip=document.querySelector('.films .work-strip');
+  const wide=view.matchMedia('(min-width:721px)');
+  const promote=path==='' && strip?.children.length===3 && document.querySelector('.films .film-nav');
+  const eligible=v=>enabled&&!document.hidden&&!player?.open&&visible.has(v)&&
+   (!promote||!wide.matches||v.closest('[data-seat]')?.dataset.seat==='0');
   const canPause=()=>enabled&&(!visible.size||playing.size>0);
   function updateButton(){
    if(motion)motion.textContent=canPause()?'Pause previews':'Play previews'
@@ -728,12 +770,11 @@ function mountPublicWork(document,route){
     card=el('article',link.className);
     Object.assign(card.dataset,link.dataset);
     link.className='single-film-link';
+    link.removeAttribute('data-seat');
     link.replaceWith(card);
     card.append(link)
    }
-   const retry=el('button','preview-retry','Play preview');
-   retry.type='button';
-   retry.setAttribute('aria-label','Play preview — '+card.querySelector('h3').textContent.trim());
+   const retry=previewButton(card.querySelector('h3').textContent.trim());
    retry.onclick=()=>start(v);
    retries.set(v,retry);
    card.append(retry)
@@ -786,6 +827,7 @@ function mountPublicWork(document,route){
    motion.onclick=()=>{enabled=!canPause();sync(true)}
   }
   reduced.addEventListener('change',()=>{enabled=!reduced.matches&&!view.navigator.connection?.saveData;sync()});
+  if(promote)strip.addEventListener('film-seat-change',sync);
   player?.addEventListener('close',sync);
   document.addEventListener('visibilitychange',sync);
   sync()
@@ -801,7 +843,8 @@ function mountPublicWork(document,route){
    document.querySelector('main').replaceChildren(note)
   }
   docRoot.removeAttribute('data-gallery-pending');
-  if(path==='/films')mountWeddingPreviews();
+  if(path===''||path==='/films')mountFilmPreviews();
+  if(path==='/pricing')mountTermPreviews();
   document.dispatchEvent(new Event('gallery-ready'));
   if(!preview&&location.hash.startsWith('#story-'))document.getElementById(location.hash.slice(1))?.scrollIntoView()
  }
