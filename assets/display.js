@@ -482,6 +482,11 @@ function mountPublicWork(document,route){
  }
  function update(groups){
   if(!Array.isArray(groups)||!groups.every(g=>Array.isArray(g.media)))return;
+  // Detach all exported captions before checking grants, including on an empty feed.
+  const captions=new Map();
+  for(const card of document.querySelectorAll('[data-film-caption]')){
+   captions.set(card.dataset.filmCaption,card);card.remove()
+  }
   bindFilmMedia(groups);
   bindStillMedia(groups);
   const feature=document.querySelector('.photo-feature');
@@ -572,13 +577,14 @@ function mountPublicWork(document,route){
      continue
     }
     const m=items[0],url=filmURL(m);
-    const card=el('article','display-film'),img=el('img');card.dataset.galleryMedia=m.id;
+    const caption=captions.get(m.id);
+    const card=caption||el('article','display-film'),img=el('img');card.dataset.galleryMedia=m.id;
     img.alt='';img.loading='lazy';img.src=url+'poster.jpg';
     const r=g.website?.rows[m.id];if(r?.poster)img.src=endpoint+'/'+r.poster+'.jpg';
     crop(img,r);
     if(r&&r.preview!=='still'){
      const v=el('video');v.preload='none';v.muted=v.loop=v.playsInline=true;crop(v,r);
-     const frame=el('div','web-film');frame.append(img,v);card.append(frame);
+     const frame=el('div','web-film');frame.append(img,v);card.prepend(frame);
      if(path==='/films'){
       v.dataset.previewSrc=url+(r.preview==='portrait'?'portrait.mp4':'preview.mp4');
       v.hidden=true;v.setAttribute('aria-hidden','true')
@@ -613,10 +619,13 @@ function mountPublicWork(document,route){
       document.addEventListener('visibilitychange',sync);
       reduced.addEventListener('change',sync);
      }
-    }else card.append(img);
-    const place=teaserPlaces[m.id]||JSON.parse(strip?.closest('[data-film-places]')?.dataset.filmPlaces||'{}')[g.selection];
-    card.append(el('h3','',g.title));
-    if(place)card.append(el('span','work-place',place));
+    }else card.prepend(img);
+    if(caption)caption.querySelector('h3').textContent=g.title;
+    else{
+     const place=teaserPlaces[m.id]||JSON.parse(strip?.closest('[data-film-places]')?.dataset.filmPlaces||'{}')[g.selection||g.linked?.slug];
+     card.append(el('h3','',g.title));
+     if(place)card.append(el('span','work-place',place))
+    }
     card.append(filmLinks(g.title,items));added.append(card)
    }
   }
