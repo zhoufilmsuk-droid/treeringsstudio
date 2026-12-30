@@ -517,6 +517,7 @@ function mountPublicWork(document,route){
     if(card){card.remove();shown.delete(m.id)}
   }
   const strip=document.querySelector('.films .work-strip');
+  const edits=JSON.parse(strip?.closest('[data-film-edits]')?.dataset.filmEdits||'{}');
   if(strip){
    strip.dataset.count=strip.children.length;
    [...strip.children].forEach((n,i)=>n.dataset.seat=i);
@@ -576,8 +577,9 @@ function mountPublicWork(document,route){
      existing.replaceWith(group);
      continue
     }
-    const m=items[0],url=filmURL(m);
-    const caption=captions.get(m.id);
+    const edit=edits[items[0].id];
+    const m=items.find(item=>item.id===edit?.preview)||items[0],url=filmURL(m);
+    const caption=captions.get(items[0].id);
     const card=caption||el('article','display-film'),img=el('img');card.dataset.galleryMedia=m.id;
     img.alt='';img.loading='lazy';img.src=url+'poster.jpg';
     const r=g.website?.rows[m.id];if(r?.poster)img.src=endpoint+'/'+r.poster+'.jpg';
@@ -622,10 +624,11 @@ function mountPublicWork(document,route){
     }else card.prepend(img);
     if(caption)caption.querySelector('h3').textContent=g.title;
     else{
-     const place=teaserPlaces[m.id]||JSON.parse(strip?.closest('[data-film-places]')?.dataset.filmPlaces||'{}')[g.selection||g.linked?.slug];
+     const place=edit?.place||teaserPlaces[m.id]||JSON.parse(strip?.closest('[data-film-places]')?.dataset.filmPlaces||'{}')[g.selection||g.linked?.slug];
      card.append(el('h3','',g.title));
      if(place)card.append(el('span','work-place',place))
     }
+    if(edit)card.dataset.filmRank=edit.rank;
     card.append(filmLinks(g.title,items));added.append(card)
    }
   }
@@ -646,6 +649,22 @@ function mountPublicWork(document,route){
    strip.dataset.count=strip.children.length;
    [...strip.children].forEach((card,i)=>card.dataset.seat=i);
    if(first.length)strip.closest('.work-row').hidden=false;
+  }
+  if(path==='/films' && strip && bottom.querySelector('[data-film-rank]')){
+   // Place approved stories after the existing lead selections. Keep the album order independent.
+   const ranked=[...bottom.querySelectorAll('[data-film-rank]')].sort((a,b)=>a.dataset.filmRank-b.dataset.filmRank);
+   for(const card of [...bottom.children]){
+    card.classList.add('work-card');
+    card.querySelector('.web-film')?.classList.add('work-frame');
+    if(!card.dataset.filmRank)strip.append(card);
+   }
+   const anchor=strip.children[3]||null;
+   for(const card of ranked)strip.insertBefore(card,anchor);
+   strip.classList.add('edited-films');
+   strip.classList.toggle('leading-film',strip.children.length%2===1);
+   strip.dataset.count=strip.children.length;
+   [...strip.children].forEach((card,i)=>card.dataset.seat=i);
+   strip.closest('.work-row').hidden=false;
   }
   for(const added of [top,bottom]){
    if(!added.children.length)continue;

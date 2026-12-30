@@ -66,3 +66,10 @@ main :is(.work-row,.portfolio,.story-title,.photo-wall,.story-cover,.service-sti
 .story .thumb[data-wall-focus] img{object-position:var(--wall-x) var(--wall-y)}
 @media(max-width:720px){.story .thumb[data-wall-focus] img{object-position:var(--wall-mx) var(--wall-my)}}
 .story .thumb[data-wall-focus] img,.story-cover img[data-wall-focus]{transform-origin:100% 55%}
+
+@media(min-width:721px){
+ .films .work-strip.edited-films{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:3rem}
+ .films .edited-films [data-film-rank]{display:flex;flex-direction:column;align-self:stretch}
+ .films .edited-films [data-film-rank] .film-choices{margin-top:auto;padding-top:.12rem}
+ .films .work-strip.edited-films.leading-film>:first-child{grid-column:1/-1;width:min(100%,66rem);justify-self:center}
+}
