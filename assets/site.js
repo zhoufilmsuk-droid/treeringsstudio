@@ -150,7 +150,8 @@ for (const tile of all('.thumb')) {
 }
 withPublicWork(()=>{
 const filmStrip = one('.films .work-strip');
-if (filmStrip) {
+// The wedding list, including Gallery additions, is managed by mountPublicWork.
+if (filmStrip && document.body.dataset.page !== 'films') {
   const cards = all('[data-seat]',filmStrip);
   const videos = all('[data-film-preview]',filmStrip);
   const options = videos.length ? cards.filter(card=>card.matches('.work-card')) : cards;

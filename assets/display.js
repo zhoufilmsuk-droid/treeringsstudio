@@ -76,6 +76,11 @@ function mountPublicWork(document,route){
    }
    node.remove()
   }
+  const banner=document.querySelector('.film-banner[data-gallery-media]');
+  if(banner){
+   const source=films.get(banner.dataset.galleryMedia);
+   if(!source||source.web?.wall===false)banner.remove()
+  }
   // Four original clips match the Gallery preview files byte for byte.
   // Other edits use a separate framing or duration and share the film's grant.
   function preview(v,id){
@@ -558,35 +563,40 @@ function mountPublicWork(document,route){
     if(r&&r.preview!=='still'){
      const v=el('video');v.preload='none';v.muted=v.loop=v.playsInline=true;crop(v,r);
      const frame=el('div','web-film');frame.append(img,v);card.append(frame);
-     const stop=()=>{v.pause();v.hidden=true};stop();
-     const motion=strip?.closest('.work-row')?.querySelector('.preview-motion');
-     const player=document.querySelector('.film-screen');
-     const reduced=document.defaultView.matchMedia('(prefers-reduced-motion:reduce)');
-     const scrollPreview=window.IntersectionObserver&&document.defaultView.matchMedia('(hover:none)').matches;
-     let visible=!window.IntersectionObserver,active=false;
-     // The strip button also controls cards added after the initial page load.
-     const sync=()=>{
-      if(!visible||(!scrollPreview&&!active)||document.hidden||player?.open||
-         motion?.textContent==='Play previews'||reduced.matches||navigator.connection?.saveData)return stop();
-      if(!v.paused)return;
-      if(!v.src)v.src=url+(r.preview==='portrait'?'portrait.mp4':'preview.mp4');
-      v.play().then(()=>{if(!v.paused)v.hidden=false}).catch(()=>{if(v.paused)stop()})
-     };
-     const enter=()=>{active=true;sync()},leave=()=>{active=false;sync()};
-     card.onmouseenter=enter;card.onmouseleave=leave;
-     card.addEventListener('focusin',enter);
-     card.addEventListener('focusout',e=>{if(!card.contains(e.relatedTarget))leave()});
-     if(window.IntersectionObserver){
-      const threshold=scrollPreview ? .55 : 0;
-      new IntersectionObserver(([e])=>{
-       visible=e.isIntersecting&&e.intersectionRatio>=threshold;
-       sync()
-      },{threshold}).observe(frame)
+     if(path==='/films'){
+      v.dataset.previewSrc=url+(r.preview==='portrait'?'portrait.mp4':'preview.mp4');
+      v.hidden=true;v.setAttribute('aria-hidden','true')
+     }else{
+      const stop=()=>{v.pause();v.hidden=true};stop();
+      const motion=strip?.closest('.work-row')?.querySelector('.preview-motion');
+      const player=document.querySelector('.film-screen');
+      const reduced=document.defaultView.matchMedia('(prefers-reduced-motion:reduce)');
+      const scrollPreview=window.IntersectionObserver&&document.defaultView.matchMedia('(hover:none)').matches;
+      let visible=!window.IntersectionObserver,active=false;
+      // The strip button also controls cards added after the initial page load.
+      const sync=()=>{
+       if(!visible||(!scrollPreview&&!active)||document.hidden||player?.open||
+          motion?.textContent==='Play previews'||reduced.matches||navigator.connection?.saveData)return stop();
+       if(!v.paused)return;
+       if(!v.src)v.src=url+(r.preview==='portrait'?'portrait.mp4':'preview.mp4');
+       v.play().then(()=>{if(!v.paused)v.hidden=false}).catch(()=>{if(v.paused)stop()})
+      };
+      const enter=()=>{active=true;sync()},leave=()=>{active=false;sync()};
+      card.onmouseenter=enter;card.onmouseleave=leave;
+      card.addEventListener('focusin',enter);
+      card.addEventListener('focusout',e=>{if(!card.contains(e.relatedTarget))leave()});
+      if(window.IntersectionObserver){
+       const threshold=scrollPreview ? .55 : 0;
+       new IntersectionObserver(([e])=>{
+        visible=e.isIntersecting&&e.intersectionRatio>=threshold;
+        sync()
+       },{threshold}).observe(frame)
+      }
+      motion?.addEventListener('click',sync);
+      player?.addEventListener('close',sync);
+      document.addEventListener('visibilitychange',sync);
+      reduced.addEventListener('change',sync);
      }
-     motion?.addEventListener('click',sync);
-     player?.addEventListener('close',sync);
-     document.addEventListener('visibilitychange',sync);
-     reduced.addEventListener('change',sync);
     }else card.append(img);
     const place=teaserPlaces[m.id]||JSON.parse(strip?.closest('[data-film-places]')?.dataset.filmPlaces||'{}')[g.selection];
     card.append(el('h3','',g.title));
@@ -606,6 +616,51 @@ function mountPublicWork(document,route){
  const docRoot=document.documentElement;
  const preview=document!==window.document;
  let last,requesting=false;
+ // The wedding list and the editor's script-free iframe share this controller.
+ function mountWeddingPreviews(){
+  const view=document.defaultView;
+  const motion=document.querySelector('.films .preview-motion');
+  const player=document.querySelector('.film-screen');
+  const clips=[...document.querySelectorAll('.films .work-strip video[data-film-preview][src],.display-film video[data-preview-src]')];
+  if(!clips.length||!view.IntersectionObserver)return;
+  const reduced=view.matchMedia('(prefers-reduced-motion: reduce)');
+  const visible=new Set();
+  let enabled=!reduced.matches&&!view.navigator.connection?.saveData;
+  function sync(){
+   if(motion)motion.textContent=enabled?'Pause previews':'Play previews';
+   for(const v of clips){
+    if(!enabled||document.hidden||player?.open||!visible.has(v)){
+     v.pause();
+     if(v.dataset.previewSrc)v.hidden=true;
+     continue
+    }
+    if(!v.paused)continue;
+    if(!v.hasAttribute('src'))v.src=v.dataset.previewSrc;
+    v.play().catch(()=>{if(v.paused&&v.dataset.previewSrc)v.hidden=true})
+   }
+  }
+  const observer=new view.IntersectionObserver(entries=>{
+   for(const entry of entries){
+    const v=entry.target.querySelector('video');
+    if(entry.isIntersecting)visible.add(v);else visible.delete(v)
+   }
+   sync()
+  });
+  for(const v of clips){
+   v.muted=v.defaultMuted=v.playsInline=true;
+   if(v.dataset.previewSrc)v.addEventListener('playing',()=>{if(!v.paused)v.hidden=false});
+   // Observe the stable frame: a hidden preview video has no layout box.
+   observer.observe(v.parentElement)
+  }
+  if(motion){
+   motion.hidden=false;
+   motion.onclick=()=>{enabled=!enabled;sync()}
+  }
+  reduced.addEventListener('change',()=>{enabled=!reduced.matches&&!view.navigator.connection?.saveData;sync()});
+  player?.addEventListener('close',sync);
+  document.addEventListener('visibilitychange',sync);
+  sync()
+ }
  function finish(){
   for(const group of document.querySelectorAll('.stories,.office-stories,.photo-wall')){
    if(!group.querySelector('a:not([hidden]),button:not([hidden]),.new-film'))group.remove()
@@ -617,6 +672,7 @@ function mountPublicWork(document,route){
    document.querySelector('main').replaceChildren(note)
   }
   docRoot.removeAttribute('data-gallery-pending');
+  if(path==='/films')mountWeddingPreviews();
   document.dispatchEvent(new Event('gallery-ready'));
   if(!preview&&location.hash.startsWith('#story-'))document.getElementById(location.hash.slice(1))?.scrollIntoView()
  }
