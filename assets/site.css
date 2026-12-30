@@ -588,6 +588,9 @@ body:has(dialog[open]){overflow:hidden}
  .foot nav{justify-self:end}
  .portfolio{gap:2vw}
  .thumb{aspect-ratio:1.3}
+ .engagement-stories>.grid{grid-template-columns:repeat(auto-fit,minmax(29%,1fr))}
+ .engagement-stories .story:only-child{width:calc(50% - 1.2vw);justify-self:center}
+ .engagement-stories .story h3{font-size:clamp(1.45rem,3vw,3.2rem);gap:.6rem}
 }
 @media(min-width:1040px){
  .mast .desktop{display:flex;gap:clamp(1.25rem,2.2vw,3.25rem)}.mast{min-height:clamp(88px,6.9vw,115px)}
@@ -797,3 +800,5 @@ body:has(dialog[open]){overflow:hidden}
 @media print{.package-share,.selected-package{display:none!important}}
 
 .email-enquiry{display:grid;justify-items:start;gap:1.2rem;align-content:center;max-width:48ch}.email-enquiry .direct-email{user-select:all;overflow-wrap:anywhere}.email-actions{display:flex;gap:1.1rem;flex-wrap:wrap}
+
+.coverage-note a{text-decoration:underline;text-underline-offset:.2em}

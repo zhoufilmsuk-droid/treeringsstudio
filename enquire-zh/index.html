@@ -28,7 +28,7 @@
 <link rel="icon" href="../assets/mark-ink.svg">
 <link rel="icon" media="(prefers-color-scheme: dark)" href="../assets/mark-ivory.svg">
 <link rel="preload" as="font" type="font/woff2" href="../assets/CormorantGaramond-Regular.woff2" crossorigin>
-<link rel="stylesheet" href="../assets/site.css?v=package-share1">
+<link rel="stylesheet" href="../assets/site.css?v=choice-order1">
 <link rel="stylesheet" href="../assets/brand.css">
 
 
@@ -36,7 +36,7 @@
 
 
 <script defer src="../assets/photographs.js?v=gallery-grants1"></script>
-<script defer src="../assets/site.js?v=gallery-grants1"></script>
+<script defer src="../assets/site.js?v=choice-order1"></script>
 
 
 
@@ -209,6 +209,8 @@
 <fieldset><legend>想咨询哪项服务？</legend>
 <div class="choices"><label><input type="radio" name="service" value="photography" required ><span>仅摄影</span></label><label><input type="radio" name="service" value="films" required ><span>仅影片</span></label><label><input type="radio" name="service" value="both" required ><span>摄影和影片</span></label></div></fieldset>
 
+<span class="coverage-offer" data-single-package hidden aria-live="polite">已选套餐 · <strong></strong></span>
+
 <div class="coverage-picker" data-discount="8" hidden>
   
   <span class="coverage-offer">同一场婚礼同时预订摄影和摄像，合计优惠 8%，时长可分别选择。</span>
@@ -256,8 +258,9 @@
       <output>—</output>
     </div>
   </div>
-  <p class="coverage-note">如需差旅，费用另计。最终金额以报价为准。</p>
+  <p class="coverage-note">所有套餐均含伦敦市中心及布莱顿的交通费。英国其他地区交通费最高 £200，如需住宿则另计。欧洲其他国家的交通、住宿及相关费用单独报价。</p>
 </div>
+
 
 <div class="fields">
 <label>你们的称呼<input name="names" autocomplete="name" required maxlength="150"></label>
@@ -266,7 +269,6 @@
 <label data-for="engagement proposal" hidden>理想日期或月份（选填）<input name="preferredDate" placeholder="e.g. May 2027" maxlength="120"></label>
 <label>城市或场地（选填）<input name="venue" maxlength="200"></label>
 </div>
-
 <label>留言或问题（选填）<textarea name="message" rows="3" maxlength="4000"></textarea></label>
 <details class="enquiry-extras">
 <summary>拍摄安排与胶片偏好（选填）</summary>

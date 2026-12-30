@@ -25,7 +25,7 @@
 <link rel="icon" href="./assets/mark-ink.svg">
 <link rel="icon" media="(prefers-color-scheme: dark)" href="./assets/mark-ivory.svg">
 <link rel="preload" as="font" type="font/woff2" href="./assets/CormorantGaramond-Regular.woff2" crossorigin>
-<link rel="stylesheet" href="./assets/site.css?v=kind-words1">
+<link rel="stylesheet" href="./assets/site.css?v=choice-order1">
 <link rel="stylesheet" href="./assets/brand.css">
 
 
@@ -34,7 +34,7 @@
 <link rel="stylesheet" href="./assets/atlas.css?v=20261220c">
 
 <script defer src="./assets/photographs.js?v=gallery-grants1"></script>
-<script defer src="./assets/site.js?v=gallery-grants1"></script>
+<script defer src="./assets/site.js?v=choice-order1"></script>
 
 
 <style>
@@ -571,6 +571,8 @@ We work in English and Mandarin, and we edit every photograph and film ourselves
 <fieldset><legend>What would you like to book?</legend>
 <div class="choices"><label><input type="radio" name="service" value="photography" required ><span>Photography</span></label><label><input type="radio" name="service" value="films" required ><span>Videography</span></label><label><input type="radio" name="service" value="both" required ><span>Photography &amp; videography</span></label></div></fieldset>
 
+<span class="coverage-offer" data-single-package hidden aria-live="polite">Selected package · <strong></strong></span>
+
 <div class="coverage-picker" data-discount="8" hidden>
   
   <span class="coverage-offer">Save 8% when you book both for the same wedding. You can choose different hours for each.</span>
@@ -618,8 +620,9 @@ We work in English and Mandarin, and we edit every photograph and film ourselves
       <output>—</output>
     </div>
   </div>
-  <p class="coverage-note">Excludes any travel or accommodation charges. We’ll confirm the price in your quote.</p>
+  <p class="coverage-note">Travel is included in central London and Brighton. For all packages, travel to other UK locations is capped at £200. Accommodation is extra if needed. <a href="./pricing/#travel">Travel in Europe</a></p>
 </div>
+
 
 <div class="fields">
 <label>Your names<input name="names" autocomplete="name" required maxlength="150"></label>
@@ -628,7 +631,6 @@ We work in English and Mandarin, and we edit every photograph and film ourselves
 <label data-for="engagement proposal" hidden>Preferred date or month (optional)<input name="preferredDate" placeholder="e.g. May 2027" maxlength="120"></label>
 <label>Location or venue (optional)<input name="venue" maxlength="200"></label>
 </div>
-
 <label>Your message or questions (optional)<textarea name="message" rows="3" maxlength="4000"></textarea></label>
 <details class="enquiry-extras">
 <summary>More details and film options (optional)</summary>

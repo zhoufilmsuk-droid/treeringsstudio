@@ -342,7 +342,7 @@ function shareActions(host) {
         (one('.coverage-breakdown',picker).hidden?'':' · '+(zh?'节省 ':'Save ')+saved+' ('+picker.dataset.discount+'%)'));
     }
     const travel=zh
-      ? '所有套餐均含伦敦市中心及布莱顿的交通费。英国其他地区交通费最高 £200，如需住宿则另计。欧洲其他国家的交通、住宿及相关费用单独报价。'
+      ? one('.coverage-note',picker).textContent.trim()
       : 'All packages include travel in central London and Brighton. Elsewhere in the UK, travel is capped at £200. Accommodation is extra if needed. For the rest of Europe, we quote separately for travel, accommodation and related costs.';
     lines.push(travel,link);
     box.setAttribute('aria-label',(zh?'分享':'Share ')+tags.join(' + '));
@@ -375,7 +375,7 @@ function updateQuote() {
   }
   const duration = one('#enquiry [name=duration]');
   if (duration) {
-    const separate = !picker.hidden && options.length>0;
+    const separate = (!picker.hidden && options.length>0) || !!one('#enquiry [data-single-package]:not([hidden])');
     duration.closest('label').hidden = separate;
     duration.disabled = separate || duration.closest('[data-for]').hidden;
   }
@@ -555,21 +555,32 @@ const form = one('#enquiry');
 if (form) {
   const date = form.elements.date;
   const result = one('.result');
-  const message = form.elements.message;
-  const planName=params.get("package");
-  if(["Register Office","Half Day","Full Day","Extended Full Day"].includes(planName)) message.defaultValue=zh?"我们想了解 "+planName+" 套餐。":"We’re interested in the "+planName+" package.";
+  const packageRow = one('[data-single-package]',form);
+  const packageName = (!params.has('occasion') || params.get('occasion')==='wedding') && params.get('package');
+  let singlePackage;
   function plan() {
     const occasion = form.elements.occasion.value;
     const service = form.elements.service.value;
-    if (message.defaultValue && (!message.value || message.value===message.defaultValue)) {
-      message.value=occasion==='wedding' && (!params.has('service') || params.get('service')===service) ? message.defaultValue : '';
-    }
     for (const label of all('[data-for]',form)) {
       label.hidden=!label.dataset.for.split(' ').includes(occasion);
       for (const field of all('input,textarea,select',label)) field.disabled=label.hidden;
     }
     if (picker) {
       picker.hidden = occasion!=='wedding' || service!=='both';
+      // Resolve against the CMS options, never the visitor's editable message.
+      const scoped = packageName && occasion==='wedding' &&
+        (!params.has('service') || params.get('service')===service);
+      const field = coverage.find(s=>!service || s.dataset.coverage===service);
+      singlePackage = scoped && field && [...field.options].find(o=>o.value===packageName);
+      packageRow.hidden = !singlePackage;
+      one('strong',packageRow).textContent = singlePackage ?
+        (service ? singlePackage.textContent.trim() : singlePackage.value) : '';
+      // A generic Register Office link can also lead to a joint quote.
+      if (scoped && !params.has('service') && !picker.hidden && !selectedCoverage().length) {
+        for (const select of coverage) {
+          if ([...select.options].some(o=>o.value===packageName)) select.value=packageName;
+        }
+      }
       updateQuote();
     }
   }
@@ -610,18 +621,17 @@ if (form) {
     }
   }
   for (const a of all('.language a,.head-actions a,#menu a,footer nav a')) {
-    const url = new URL(a.href);
-    if (url.origin!==location.origin || !/\/enquire(?:-zh)?\/?$/.test(url.pathname)) continue;
+    const target = new URL(a.href);
+    if (target.origin!==location.origin || !/\/enquire(?:-zh)?\/?$/.test(target.pathname)) continue;
     a.addEventListener('click',e=>{
       if (form.hidden || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+      const url = new URL(target.href);
       for (const key of ['occasion','service']) if (form.elements[key].value) url.searchParams.set(key,form.elements[key].value);
-      if (params.has('package') && form.elements.occasion.value==='wedding' && params.get('service')===form.elements.service.value) {
-        url.searchParams.set('package',params.get('package'));
-      }
+      if (singlePackage) url.searchParams.set('package',singlePackage.value);
+      else url.searchParams.delete('package');
       setCoverageParams(url);
       const values = {};
       for (const name of transferFields) values[name]=form.elements[name].value;
-      if (message.value===message.defaultValue) delete values.message;
       saved('sessionStorage',transferKey,JSON.stringify({
         target:url.pathname+url.search, time:Date.now(), values,
         formats:all('[name=format]:checked',form).map(input=>input.value),
@@ -640,10 +650,12 @@ if (form) {
       date:data.get('date')||data.get('preferredDate')||'',
       timeline:data.get('timeline')||data.get('proposalPlan')||'',
       analytics:permitted,tracking:permitted?tracking:{}};
-    const selection = coverageNote();
+    const selection = singlePackage ?
+      singlePackage.value+(singlePackage.dataset.hours?' ('+singlePackage.dataset.hours+')':'') : coverageNote();
     if (selection) {
-      if (selection.length<=120) payload.duration=selection;
-      else payload.message=selection+'\n'+payload.message;
+      const compact = singlePackage ? singlePackage.value :
+        coverage.map(s=>(s.dataset.coverage==='films'?'Film ':'Photo ')+(s.value||'TBC')).join(' · ');
+      payload.duration = selection.length<=120 ? selection : compact.slice(0,120);
     }
     submit.disabled=true;
     result.hidden=true;

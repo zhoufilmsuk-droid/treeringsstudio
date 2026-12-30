@@ -620,6 +620,24 @@ function mountPublicWork(document,route){
     card.append(filmLinks(g.title,items));added.append(card)
    }
   }
+  // Order only cards already authorised and grouped on the wedding films page.
+  if(path==='/films' && strip && document.body.dataset.filmPriority==='yes'){
+   const priority=[
+    '5924140a45e44cf2f7d7b8fe0ffe335d', // Adam & Zhan, with both links on the same card
+    'faaed2cfcf314510c40dc621a4ae5ee0', // Rebecca & Hal
+    '3e9e9e8bb9f1ee881342dbf63b11ab64'  // Kethan & Roshni
+   ];
+   const cards=[...strip.children,...bottom.children];
+   const first=priority.map(id=>cards.find(n=>n.dataset.galleryMedia===id)).filter(Boolean);
+   for(const card of first)if(card.matches('.display-film')){
+    card.classList.add('work-card');
+    card.querySelector('.web-film')?.classList.add('work-frame');
+   }
+   strip.prepend(...first);
+   strip.dataset.count=strip.children.length;
+   [...strip.children].forEach((card,i)=>card.dataset.seat=i);
+   if(first.length)strip.closest('.work-row').hidden=false;
+  }
   for(const added of [top,bottom]){
    if(!added.children.length)continue;
    if(photos&&wall){if(added===top)wall.prepend(added);else wall.append(added);document.dispatchEvent(new Event('display-photos'))}
