@@ -257,6 +257,7 @@ function mountPublicWork(document,route){
     card.style.setProperty('--'+name,v+'%');
   }else if(link.revision)crop(card.querySelector('img'),row);
  }
+ const teaserPlaces=JSON.parse(document.querySelector('.films[data-story-teasers]')?.dataset.storyTeasers||'{}');
  function linkedWork(groups){
   const key=node=>node.dataset.zoom?.match(/([a-f0-9]{32})\.webp/)?.[1];
   const deck=document.querySelector('.photo-deck .track');
@@ -296,7 +297,10 @@ function mountPublicWork(document,route){
      crop(v,r)
     }
    }
-   if(!link.revision&&keys.length===Object.keys(images).length)continue;
+   // Keep the original lead card. Only expose the selected, still-authorised extra links.
+   const extra=g.media.filter(m=>m.type==='photo'?!images[m.id]:
+    m.type==='film'&&(!oldFilms.includes(m.id)||Object.hasOwn(teaserPlaces,m.id)));
+   if(!link.revision&&keys.length===Object.keys(images).length&&!extra.some(m=>Object.hasOwn(teaserPlaces,m.id)))continue;
    const ordered=w.order.filter(id=>images[id]&&members.has(images[id]));
    for(const row of document.querySelectorAll('.portfolio')){
     const buttons=[...row.querySelectorAll('button[data-zoom]')];if(!buttons.some(b=>members.has(key(b))))continue;
@@ -349,7 +353,6 @@ function mountPublicWork(document,route){
     const pic=slide.querySelector('picture')||slide.querySelector('template')?.content.querySelector('picture')
     if(pic){pic.style.setProperty('--mx',r.mobile[0]+'%');pic.style.setProperty('--my',r.mobile[1]+'%')}
    }
-   const extra=g.media.filter(m=>!images[m.id]&&m.type==='photo'||m.type==='film'&&!oldFilms.includes(m.id))
    const rows=Object.fromEntries(Object.entries(w.rows).map(([id,r])=>[id,{...r,hero:r.hero&&!deck?.querySelector('[data-gallery-media="'+id+'"]')}]))
    const slots=Object.fromEntries(Object.entries(w.slots).filter(([k,id])=>originalSlots[k]!==id))
    if(deck||document.querySelector('.service-still, .term-link'))placements([{...g,website:{...w,rows,slots},title:link.name}])
@@ -542,7 +545,7 @@ function mountPublicWork(document,route){
     if(existing){
      const group=el('article',existing.className+' film-bundle');
      Object.assign(group.dataset,existing.dataset);
-     existing.querySelector('.watch,.work-action')?.remove();
+     existing.querySelectorAll('.watch,.work-action,h3 .ar,:scope > p').forEach(n=>n.remove());
      group.append(...existing.childNodes,filmLinks(g.title,[lead,...items]));
      existing.replaceWith(group);
      continue
@@ -585,7 +588,7 @@ function mountPublicWork(document,route){
      document.addEventListener('visibilitychange',sync);
      reduced.addEventListener('change',sync);
     }else card.append(img);
-    const place=JSON.parse(strip?.closest('[data-film-places]')?.dataset.filmPlaces||'{}')[g.selection];
+    const place=teaserPlaces[m.id]||JSON.parse(strip?.closest('[data-film-places]')?.dataset.filmPlaces||'{}')[g.selection];
     card.append(el('h3','',g.title));
     if(place)card.append(el('span','work-place',place));
     card.append(filmLinks(g.title,items));added.append(card)
