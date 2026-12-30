@@ -416,6 +416,21 @@ function mountPublicWork(document,route){
   sizeRows('--medium',3.15,4);
   sizeRows('--wide',4.15,5)
  }
+ // Refresh the exported share data after a Gallery cover change or withdrawal.
+ function storyShare(body,cover){
+  const og=document.querySelector('meta[property="og:image"][data-fallback]');
+  if(!og)return;
+  og.content=cover||og.dataset.fallback;
+  document.querySelector('meta[name="twitter:image"]').content=og.content;
+  const script=document.querySelector('script[type="application/ld+json"]');
+  if(!script)return; // The editor strips scripts from preview frames.
+  const schema=JSON.parse(script.textContent);
+  if(cover)schema.image=cover;else delete schema.image;
+  schema.associatedMedia=[...body.querySelectorAll('[data-gallery-media] img')].map(img=>({
+   '@type':'ImageObject',contentUrl:img.src,name:img.alt
+  }));
+  script.textContent=JSON.stringify(schema)
+ }
  function photoStories(groups){
   const wall=document.querySelector('.story-covers');
   const body=document.querySelector('[data-gallery-story]');
@@ -433,7 +448,7 @@ function mountPublicWork(document,route){
    }
    if(!media.size){
      card?.remove();
-    if(body)body.textContent='This story is currently unavailable.';
+    if(body){body.textContent='This story is currently unavailable.';storyShare(body,null)}
     continue
    }
    const title=parts[0].title,cover=parts.find(g=>owner.has(g.website.cover))?.website.cover||media.values().next().value;
@@ -461,6 +476,7 @@ function mountPublicWork(document,route){
     }
     if(row.children.length){fitChapter(row);body.append(el('h3','',label),row)}
    }
+   storyShare(body,url(cover));
    document.dispatchEvent(new Event('display-photos'))
   }
  }
