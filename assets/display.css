@@ -86,3 +86,10 @@ main :is(.work-row,.portfolio,.story-title,.photo-wall,.story-cover,.service-sti
  .films .edited-films [data-film-rank] .film-choices{margin-top:auto;padding-top:.12rem}
  .films .work-strip.edited-films.leading-film>:first-child{grid-column:1/-1;width:min(100%,66rem);justify-self:center}
 }
+
+/* Match the poster to the moving excerpt on verified letterboxed previews only. */
+.cinema-frame{overflow:hidden}
+body[data-cinema-fit="yes"] .cinema-frame > :is(img,video){
+ transform:scale(var(--cinema-scale));transform-origin:var(--cinema-x) 50%;clip-path:none
+}
+.films .preview-motion{min-inline-size:9em}

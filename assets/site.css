@@ -806,6 +806,11 @@ body:has(dialog[open]){overflow:hidden}
 }
 @media print{.package-share,.selected-package{display:none!important}}
 
-.email-enquiry{display:grid;justify-items:start;gap:1.2rem;align-content:center;max-width:48ch}.email-enquiry .direct-email{user-select:all;overflow-wrap:anywhere}.email-actions{display:flex;gap:1.1rem;flex-wrap:wrap}
-
 .coverage-note a{text-decoration:underline;text-underline-offset:.2em}
+
+body[data-page="project"] #privacy-choice.open{position:static;box-shadow:none}
+@media(max-width:720px){
+ body[data-page="project"] .closing .pill{margin-top:0}
+}
+
+.email-enquiry{display:grid;justify-items:start;gap:1.2rem;align-content:center;max-width:48ch}.email-enquiry .direct-email{user-select:all;overflow-wrap:anywhere}.email-actions{display:flex;gap:1.1rem;flex-wrap:wrap}

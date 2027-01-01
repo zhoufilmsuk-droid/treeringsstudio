@@ -472,7 +472,13 @@ function beginAnalytics() {
   }
 }
 function displayNotice() {notice.hidden=false;notice.classList.add('open');}
-for (const b of all('.privacy-open')) b.onclick = displayNotice;
+for (const b of all('.privacy-open')) b.onclick = () => {
+  displayNotice();
+  if(document.body.dataset.page==='project'){
+    notice.scrollIntoView({block:'center'});
+    notice.querySelector('button').focus({preventScroll:true});
+  }
+};
 notice.hidden = preview || !!saved('localStorage','tr-choice');
 if (preview) all('.privacy-open').forEach(b=>b.hidden=true);
 if(!notice.hidden) {
