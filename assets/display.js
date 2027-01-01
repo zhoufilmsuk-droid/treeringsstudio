@@ -752,6 +752,13 @@ function mountPublicWork(document,route){
   const player=document.querySelector('.film-screen');
   // Match approved film IDs only. The full-film player and page banner stay untouched.
   const jing='9e1b57fb9b21bd8efeb63f22b7825d19';
+  // An opening belongs to one approved excerpt, never to a position in the list.
+  const starts=new Set((document.body.dataset.motionStarts||'').split(' '));
+  const openings=new Map([
+   ['5924140a45e44cf2f7d7b8fe0ffe335d',['adam',9,5.62]],
+   ['faaed2cfcf314510c40dc621a4ae5ee0',['rebecca',9,3.42]],
+   [jing,['jing',8.24,5.78]]
+  ]);
   const framing=new Map([
    ['00f0ca684729f69bf1aec41a97572c23',[1.30,'59%']],
    [jing,[1.29,'50%']],
@@ -894,6 +901,23 @@ function mountPublicWork(document,route){
    return changed
   }
   view.addEventListener('scroll',sync,{passive:true});
+  // Some embedded browsers dispatch scroll/observer events after scrolling ends.
+  // Only sample active frames, and never unlock, restart or seek media here.
+  let edgeTimer;
+  function watchEdges(){
+   if(edgeTimer!==undefined)return;
+   edgeTimer=view.setInterval(()=>{
+    if(!document.hidden&&!player?.open&&enabled){
+     for(const v of clips){
+      if(!v.paused&&beyond(v.parentElement)){sync();break}
+     }
+    }
+    if(document.hidden||!clips.some(v=>!v.paused&&v.isConnected)){
+     view.clearInterval(edgeTimer);
+     edgeTimer=undefined
+    }
+   },90)
+  }
   const observer=new view.IntersectionObserver(entries=>{
    for(const entry of entries){
     const v=entry.target.querySelector('video');
@@ -905,6 +929,17 @@ function mountPublicWork(document,route){
   },{threshold});
   for(const v of clips){
    v.muted=v.defaultMuted=v.playsInline=true;
+   v.addEventListener('play',watchEdges);
+   const opening=openings.get(mediaId(v.parentElement));
+   if(opening&&starts.has(opening[0])){
+    const cue=()=>{
+     if(Math.abs(v.duration-opening[1])<.06&&v.currentTime<.15&&
+        v.currentSrc.split('?')[0]===filmURL({id:mediaId(v.parentElement)})+'preview.mp4'){
+      v.currentTime=opening[2]
+     }
+    };
+    if(v.readyState>=1)cue();else v.addEventListener('loadedmetadata',cue,{once:true})
+   }
    // This 8.24 s preview repeats the piano photos between the two outdoor shots.
    if(mediaId(v.parentElement)===jing){
     const outdoor=document.body.dataset.jingPreview==='outdoor';
