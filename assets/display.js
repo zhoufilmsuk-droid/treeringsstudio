@@ -745,8 +745,20 @@ function mountPublicWork(document,route){
   const view=document.defaultView;
   const motion=document.querySelector('.films .preview-motion');
   const player=document.querySelector('.film-screen');
-  const clips=[...document.querySelectorAll('.films .work-strip video[data-film-preview][src],.display-film video[data-preview-src]')];
-  if(!clips.length||!view.IntersectionObserver)return;
+  // Only create the inline preview after the Gallery grant check.
+  if(!view.IntersectionObserver)return;
+  for(const a of document.querySelectorAll('a[data-inline-preview][data-gallery-media]')){
+   const clip=el('video','inline-preview');
+   clip.dataset.previewSrc=filmURL({id:a.dataset.galleryMedia})+'preview.mp4';
+   clip.hidden=true;
+   clip.loop=true;
+   clip.preload='none';
+   for(const attr of ['muted','playsinline','webkit-playsinline','x5-playsinline'])clip.setAttribute(attr,'');
+   clip.setAttribute('aria-hidden','true');
+   a.querySelector('img').after(clip)
+  }
+  const clips=[...document.querySelectorAll('.films .work-strip video[data-film-preview][src],.display-film video[data-preview-src],video.inline-preview')];
+  if(!clips.length)return;
   const reduced=view.matchMedia('(prefers-reduced-motion: reduce)');
   const visible=new Set(),playing=new Set(),retries=new Map();
   let enabled=!reduced.matches&&!view.navigator.connection?.saveData;
@@ -776,6 +788,13 @@ function mountPublicWork(document,route){
    }
    if(frame.querySelector('img'))v.hidden=true;
    if(retries.has(v))return;
+   if(frame.hasAttribute('data-inline-preview')){
+    const retry=previewButton(frame.dataset.title||frame.getAttribute('aria-label'));
+    retry.onclick=()=>start(v);
+    retries.set(v,retry);
+    frame.after(retry);
+    return
+   }
    let card=v.closest('.work-card,.display-film');
    // Keep the retry button outside the full-film link, including single-film cards.
    if(card.matches('a')){
@@ -816,13 +835,14 @@ function mountPublicWork(document,route){
    }
    updateButton()
   }
+  const threshold=clips.some(v=>v.classList.contains('inline-preview')) ? 0.15 : 0;
   const observer=new view.IntersectionObserver(entries=>{
    for(const entry of entries){
     const v=entry.target.querySelector('video');
-    if(entry.isIntersecting)visible.add(v);else visible.delete(v)
+    if(entry.isIntersecting&&entry.intersectionRatio>=threshold)visible.add(v);else visible.delete(v)
    }
    sync()
-  });
+  },{threshold});
   for(const v of clips){
    v.muted=v.defaultMuted=v.playsInline=true;
    v.addEventListener('playing',()=>{
@@ -841,6 +861,10 @@ function mountPublicWork(document,route){
   }
   reduced.addEventListener('change',()=>{enabled=!reduced.matches&&!view.navigator.connection?.saveData;sync()});
   if(promote)strip.addEventListener('film-seat-change',sync);
+  if(threshold>0){
+   document.addEventListener('WeixinJSBridgeReady',()=>sync(true),{once:true});
+   view.addEventListener('pageshow',()=>sync(true))
+  }
   player?.addEventListener('close',sync);
   document.addEventListener('visibilitychange',sync);
   sync()
@@ -856,7 +880,7 @@ function mountPublicWork(document,route){
    document.querySelector('main').replaceChildren(note)
   }
   docRoot.removeAttribute('data-gallery-pending');
-  if(path===''||path==='/films')mountFilmPreviews();
+  if(path===''||path==='/films'||document.querySelector('a[data-inline-preview]'))mountFilmPreviews();
   if(path==='/pricing')mountTermPreviews();
   document.dispatchEvent(new Event('gallery-ready'));
   if(!preview&&location.hash.startsWith('#story-'))document.getElementById(location.hash.slice(1))?.scrollIntoView()
