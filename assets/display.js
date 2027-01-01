@@ -86,6 +86,11 @@ function mountPublicWork(document,route){
   function preview(v,id){
    if(!v)return;
    v.dataset.galleryMedia=id;
+   // Only the granted town-hall card uses the alternate Gallery preview.
+   if(v.hasAttribute('data-aisle')&&id==='3e9e9e8bb9f1ee881342dbf63b11ab64'){
+    v.src=filmURL({id})+'preview.mp4';
+    v.style.setProperty('--cinema-x','50%')
+   }
    if(/\/film-2025-0[1345]\.mp4$/.test(v.getAttribute('src')||''))v.src=filmURL({id})+'preview.mp4'
   }
   const identify=url=>url?.match(/\/website-film\/([a-f0-9]{32})\//)?.[1];
@@ -785,7 +790,8 @@ function mountPublicWork(document,route){
   const strip=document.querySelector('.films .work-strip');
   const wide=view.matchMedia('(min-width:721px)');
   const promote=path==='' && strip?.children.length===3 && document.querySelector('.films .film-nav');
-  const eligible=v=>enabled&&!document.hidden&&!player?.open&&visible.has(v)&&
+  const outside=new Set();
+  const eligible=v=>!outside.has(v)&&enabled&&!document.hidden&&!player?.open&&visible.has(v)&&
    (!promote||!wide.matches||v.closest('[data-seat]')?.dataset.seat==='0');
   const canPause=()=>enabled&&(!visible.size||playing.size>0||loading.size>0);
   function pending(v,value){
@@ -855,6 +861,8 @@ function mountPublicWork(document,route){
    v.play().catch(()=>blocked(v))
   }
   function sync(retry=false){
+   // Recheck after a dialog, visibility or motion preference change as well.
+   if(!checkEdges()&&retry?.type==='scroll')return;
    for(const v of clips){
     if(!eligible(v)){
      pending(v,false);
@@ -869,27 +877,53 @@ function mountPublicWork(document,route){
    updateButton()
   }
   const threshold=clips.some(v=>v.classList.contains('inline-preview')) ? 0.15 : 0;
+  // Pause before a delayed observer delivery. Only measure currently visible
+  // frames. Scrolling straight back may not generate a new intersection event.
+  function beyond(frame){
+   const rect=frame.getBoundingClientRect();
+   return rect.bottom<=0||rect.top>=view.innerHeight||rect.right<=0||rect.left>=view.innerWidth
+  }
+  function checkEdges(){
+   let changed=false;
+   for(const v of visible){
+    const out=beyond(v.parentElement);
+    if(out===outside.has(v))continue;
+    if(out)outside.add(v);else outside.delete(v);
+    changed=true
+   }
+   return changed
+  }
+  view.addEventListener('scroll',sync,{passive:true});
   const observer=new view.IntersectionObserver(entries=>{
    for(const entry of entries){
     const v=entry.target.querySelector('video');
-    if(entry.isIntersecting&&entry.intersectionRatio>=threshold)visible.add(v);else visible.delete(v)
+    if(entry.isIntersecting&&entry.intersectionRatio>=threshold){
+     visible.add(v)
+    }else{visible.delete(v);outside.delete(v)}
    }
    sync()
   },{threshold});
   for(const v of clips){
    v.muted=v.defaultMuted=v.playsInline=true;
    // This 8.24 s preview repeats the piano photos between the two outdoor shots.
-   if(mediaId(v.parentElement)===jing&&document.body.dataset.jingPreview==='outdoor'){
-    v.addEventListener('timeupdate',()=>{
-     if(Math.abs(v.duration-8.24)<.06&&v.currentTime>=1.68&&v.currentTime<4.4)v.currentTime=4.44
-    })
+   if(mediaId(v.parentElement)===jing){
+    const outdoor=document.body.dataset.jingPreview==='outdoor';
+    const focus=document.body.dataset.jingFocus==='couple';
+    const frameShot=()=>{
+     if(!(Math.abs(v.duration-8.24)<.06))return;
+     if(outdoor&&v.currentTime>=1.68&&v.currentTime<4.4)v.currentTime=4.44;
+     if(focus)v.style.setProperty('--cinema-x',v.currentTime>=4.4?'98%':'50%')
+    };
+    v.addEventListener('timeupdate',frameShot);
+    v.addEventListener('seeking',frameShot)
    }
    v.addEventListener('waiting',()=>{
     if(!eligible(v)||v.paused)return;
     playing.delete(v);pending(v,true);updateButton()
    });
    v.addEventListener('playing',()=>{
-    if(v.paused||!eligible(v))return;
+    if(v.paused)return;
+    if(!eligible(v)||beyond(v.parentElement)){sync();return}
     pending(v,false);
     playing.add(v);
     clearRetry(v);
