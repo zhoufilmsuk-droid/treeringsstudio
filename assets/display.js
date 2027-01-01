@@ -433,7 +433,7 @@ function mountPublicWork(document,route){
   sizeRows('--wide',4.15,5)
  }
  // Refresh the exported share data after a Gallery cover change or withdrawal.
- function storyShare(body,cover){
+ function storyShare(body,cover,urls){
   const og=document.querySelector('meta[property="og:image"][data-fallback]');
   if(!og)return;
   og.content=cover||og.dataset.fallback;
@@ -442,10 +442,22 @@ function mountPublicWork(document,route){
   if(!script)return; // The editor strips scripts from preview frames.
   const schema=JSON.parse(script.textContent);
   if(cover)schema.image=cover;else delete schema.image;
-  schema.associatedMedia=[...body.querySelectorAll('[data-gallery-media] img')].map(img=>({
+  const names=new Map(schema.associatedMedia?.map(m=>[m.contentUrl,m.name]));
+  schema.associatedMedia=urls?urls.map(contentUrl=>({
+   '@type':'ImageObject',contentUrl,name:names.get(contentUrl)||schema.name
+  })):[...body.querySelectorAll('[data-gallery-media] img')].map(img=>({
    '@type':'ImageObject',contentUrl:img.src,name:img.alt
   }));
   script.textContent=JSON.stringify(schema)
+ }
+ function syncShare(groups){
+  const slug=document.querySelector('meta[data-share-story]')?.dataset.shareStory;
+  if(!slug)return;
+  const group=groups.find(g=>g.linked?.slug===slug),web=group?.linked.web;
+  const allowed=new Set(group?.media.filter(m=>m.type==='photo'&&/^[a-f0-9]{32}$/.test(m.id)).map(m=>m.id));
+  const ids=web?.wall?web.order.filter(id=>allowed.has(id)):[];
+  const cover=ids.includes(web?.cover)?web.cover:ids[0],url=id=>endpoint+'/'+id+'.jpg';
+  storyShare(null,cover&&url(cover),ids.map(url))
  }
  function photoStories(groups){
   const wall=document.querySelector('.story-covers');
@@ -503,6 +515,7 @@ function mountPublicWork(document,route){
   for(const card of document.querySelectorAll('[data-film-caption]')){
    captions.set(card.dataset.filmCaption,card);card.remove()
   }
+  syncShare(groups);
   bindFilmMedia(groups);
   bindStillMedia(groups);
   const feature=document.querySelector('.photo-feature');
@@ -793,7 +806,15 @@ function mountPublicWork(document,route){
   if(!clips.length)return;
   const reduced=view.matchMedia('(prefers-reduced-motion: reduce)');
   const visible=new Set(),playing=new Set(),loading=new Set(),retries=new Map();
-  let enabled=!reduced.matches&&!view.navigator.connection?.saveData;
+  let reduceMotion=reduced.matches,manualPause=false;
+  let enabled=!reduceMotion&&!view.navigator.connection?.saveData;
+  // Embedded browsers may deliver a preference change after the dialog closes.
+  function preferenceChanged(){
+   if(reduceMotion===reduced.matches)return false;
+   reduceMotion=reduced.matches;
+   enabled=!manualPause&&!reduceMotion&&!view.navigator.connection?.saveData;
+   return true
+  }
   const strip=document.querySelector('.films .work-strip');
   const wide=view.matchMedia('(min-width:721px)');
   const promote=path==='' && strip?.children.length===3 && document.querySelector('.films .film-nav');
@@ -869,7 +890,8 @@ function mountPublicWork(document,route){
   }
   function sync(retry=false){
    // Recheck after a dialog, visibility or motion preference change as well.
-   if(!checkEdges()&&retry?.type==='scroll')return;
+   const changed=preferenceChanged();
+   if(!checkEdges()&&!changed&&retry?.type==='scroll')return;
    for(const v of clips){
     if(!eligible(v)){
      pending(v,false);
@@ -907,6 +929,7 @@ function mountPublicWork(document,route){
   function watchEdges(){
    if(edgeTimer!==undefined)return;
    edgeTimer=view.setInterval(()=>{
+    if(reduceMotion!==reduced.matches)sync();
     if(!document.hidden&&!player?.open&&enabled){
      for(const v of clips){
       if(!v.paused&&beyond(v.parentElement)){sync();break}
@@ -958,7 +981,7 @@ function mountPublicWork(document,route){
    });
    v.addEventListener('playing',()=>{
     if(v.paused)return;
-    if(!eligible(v)||beyond(v.parentElement)){sync();return}
+    if(reduceMotion!==reduced.matches||!eligible(v)||beyond(v.parentElement)){sync();return}
     pending(v,false);
     playing.add(v);
     clearRetry(v);
@@ -970,9 +993,16 @@ function mountPublicWork(document,route){
   }
   if(motion){
    motion.hidden=false;
-   motion.onclick=()=>{enabled=!canPause();sync(true)}
+   motion.onclick=event=>{
+    // The full-film dialog also clicks this button. Only a visitor can
+    // override their system preference or set a lasting manual pause.
+    const pause=canPause();
+    if(event.isTrusted)manualPause=pause;
+    enabled=!pause&&(event.isTrusted||(!manualPause&&!reduced.matches&&!view.navigator.connection?.saveData));
+    sync(true)
+   }
   }
-  reduced.addEventListener('change',()=>{enabled=!reduced.matches&&!view.navigator.connection?.saveData;sync()});
+  reduced.addEventListener('change',sync);
   if(promote)strip.addEventListener('film-seat-change',sync);
   if(threshold>0){
    document.addEventListener('WeixinJSBridgeReady',()=>sync(true),{once:true});
